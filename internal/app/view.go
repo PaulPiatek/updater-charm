@@ -231,20 +231,8 @@ func (m *Model) sourcesView(p palette) []string {
 	lines = append(lines, lipgloss.NewStyle().Foreground(p.muted).Render("Pick where to look for upgrades, then press enter to scan."))
 	lines = append(lines, "")
 
-	rowArea := innerH - len(lines)
-	rows := make([]string, 0, len(m.sources))
 	for i, src := range m.sources {
-		rows = append(rows, m.sourceRow(p, src, i))
-	}
-	gap := 0
-	if len(rows)*2-1 <= rowArea {
-		gap = 1
-	}
-	for i, row := range rows {
-		if gap > 0 && i > 0 {
-			lines = append(lines, "")
-		}
-		lines = append(lines, row)
+		lines = append(lines, m.sourceRow(p, src, i))
 	}
 	return lines
 }

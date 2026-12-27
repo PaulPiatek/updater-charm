@@ -8,14 +8,14 @@
 │  Pick w│                                                            │        │
 │        │    Sources   ↑↓  move ·  space  toggle ·  a  all/none ·    │        │
 │  ▌ ✓ ● │     enter  scan                                            │grades  │
-│        │                                                            │        │
+│    ✓ ● │                                                            │grades  │
 │    ✓ ● │    Packages   ↑↓  move ·  space  toggle ·  a  all/none ·   │grades  │
-│        │     /  filter ·  enter  upgrade ·  esc  back               │        │
+│    ✓ ● │     /  filter ·  enter  upgrade ·  esc  back               │grades  │
 │    ✓ ● │                                                            │grades  │
 │        │    Upgrade   esc  cancels the run                          │        │
-│    ✓ ● │                                                            │grades  │
+│        │                                                            │        │
 │        │    Summary   c  copies the report ·  enter  /  q  exits    │        │
-│    ✓ ● │                                                            │grades  │
+│        │                                                            │        │
 │        │     ?  closes this help ·  q  quits the app                │        │
 │        │                                                            │        │
 │        ╰────────────────────────────────────────────────────────────╯        │
