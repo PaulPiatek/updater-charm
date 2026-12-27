@@ -27,6 +27,9 @@ apply.
   ```
 - **Never use recursive deletes** (`rm -rf`, `Remove-Item -Recurse`). Remove
   explicit files/dirs only. Tests use `t.TempDir()`.
+- **Before each commit**, bump `VERSION` (patch increment, keep the `-dev`
+  suffix, e.g. `0.4.0-dev` → `0.4.1-dev`) so every build/install changes the
+  reported version.
 - When launching the TUI in a Rex preview pane, set `UPDATER_LOG_DIR` to
   `.tmp/logs` and pass `--demo` so no real package managers/config paths are
   touched. `--demo` is development-only.
@@ -44,6 +47,8 @@ apply.
 - `go test ./...` — unit tests for log/config/marker/console/proc/engine/state/
   headless/version and every source, plus `internal/app` layout/overlay tests.
 - `go vet ./...`.
+- `./build.ps1` (repo root) runs `test`, `build`, `vet` or `all` using
+  repo-local caches; it prompts when no target argument is given.
 - `go run ./scripts/build` — builds `dist/updater-charm.exe`; `VERSION` drives
   both `-X updater-charm/internal/version.Version` and the exe `FileVersion`
   via goversioninfo `.syso` (`cmd/updater-charm/resource_windows_amd64.syso`,
