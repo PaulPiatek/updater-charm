@@ -1032,8 +1032,14 @@ func (m *Model) copyReport() string {
 }
 
 func (m *Model) ExitCode() int {
+	if m.fatalErr != "" {
+		return 1
+	}
 	if m.phase == phaseDone {
 		_, code := m.summaryText()
+		if code == 0 && len(m.scanErrors) > 0 {
+			return 1
+		}
 		return code
 	}
 	return m.exitCode

@@ -1,0 +1,495 @@
+package app
+
+import (
+	"strings"
+	"testing"
+
+	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
+
+	"updater-charm/internal/engine"
+	"updater-charm/internal/state"
+	"updater-charm/internal/types"
+)
+
+func pressKey(t *testing.T, m *Model, key string) tea.Cmd {
+	t.Helper()
+	var msg tea.KeyPressMsg
+	switch key {
+	case "enter":
+		msg = tea.KeyPressMsg{Code: tea.KeyEnter}
+	case "esc":
+		msg = tea.KeyPressMsg{Code: tea.KeyEscape}
+	case "space":
+		msg = tea.KeyPressMsg{Code: tea.KeySpace}
+	case "up":
+		msg = tea.KeyPressMsg{Code: tea.KeyUp}
+	case "down":
+		msg = tea.KeyPressMsg{Code: tea.KeyDown}
+	case "ctrl+c":
+		msg = tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}
+	default:
+		runes := []rune(key)
+		if len(runes) != 1 {
+			t.Fatalf("unsupported test key %q", key)
+		}
+		msg = tea.KeyPressMsg{Code: runes[0], Text: key}
+	}
+	_, cmd := m.Update(msg)
+	return cmd
+}
+
+func lineContaining(screen, needle string) string {
+	for _, line := range strings.Split(screen, "\n") {
+		if strings.Contains(line, needle) {
+			return line
+		}
+	}
+	return ""
+}
+
+func TestExitCodeMatrix(t *testing.T) {
+	cases := []struct {
+		name  string
+		setup func(m *Model)
+		want  int
+	}{
+		{
+			name: "clean success",
+			setup: func(m *Model) {
+				m.phase = phaseDone
+				m.summary = summaryInfo{upgraded: 3}
+			},
+			want: 0,
+		},
+		{
+			name: "failed upgrade",
+			setup: func(m *Model) {
+				m.phase = phaseDone
+				m.summary = summaryInfo{upgraded: 2, failed: 1}
+			},
+			want: 1,
+		},
+		{
+			name: "successful dry run",
+			setup: func(m *Model) {
+				m.opts.DryRun = true
+				m.phase = phaseDone
+				m.summary = summaryInfo{upgraded: 3}
+			},
+			want: 0,
+		},
+		{
+			name: "failed dry run",
+			setup: func(m *Model) {
+				m.opts.DryRun = true
+				m.phase = phaseDone
+				m.summary = summaryInfo{upgraded: 2, failed: 1}
+			},
+			want: 1,
+		},
+		{
+			name: "nothing to do",
+			setup: func(m *Model) {
+				m.phase = phaseDone
+				m.summary = summaryInfo{}
+			},
+			want: 0,
+		},
+		{
+			name: "cancelled",
+			setup: func(m *Model) {
+				m.phase = phaseDone
+				m.summary = summaryInfo{cancelled: true}
+			},
+			want: 130,
+		},
+		{
+			name: "failed start",
+			setup: func(m *Model) {
+				m.fatalErr = "discovery failed"
+			},
+			want: 1,
+		},
+		{
+			name: "failed scan after a clean upgrade",
+			setup: func(m *Model) {
+				m.phase = phaseDone
+				m.summary = summaryInfo{upgraded: 2}
+				m.scanErrors = []string{"npm: boom"}
+			},
+			want: 1,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			m := newSized(t, 110, 34)
+			tc.setup(m)
+			if got := m.ExitCode(); got != tc.want {
+				t.Fatalf("ExitCode() = %d, want %d (summary=%+v)", got, tc.want, m.summary)
+			}
+		})
+	}
+}
+
+func TestSourceKeybindings(t *testing.T) {
+	m := newSized(t, 110, 34)
+	if m.flow.Stage != state.StageSources {
+		t.Fatalf("stage = %v", m.flow.Stage)
+	}
+	all := len(m.flow.Sources)
+	if got := m.selectedSourceCount(); got != all {
+		t.Fatalf("initial selected = %d, want %d", got, all)
+	}
+
+	// space toggles the current source.
+	pressKey(t, m, "space")
+	if m.flow.SelectedSources["npm"] {
+		t.Fatal("space should deselect the first source")
+	}
+	// j/down moves the cursor, space toggles the next source.
+	pressKey(t, m, "j")
+	if m.flow.SourceCursor != 1 {
+		t.Fatalf("cursor = %d", m.flow.SourceCursor)
+	}
+	pressKey(t, m, "space")
+	if m.flow.SelectedSources["winget"] {
+		t.Fatal("space should deselect the second source")
+	}
+
+	// a selects all available, then clears all.
+	pressKey(t, m, "a")
+	if got := m.selectedSourceCount(); got != all {
+		t.Fatalf("after first a selected = %d, want %d", got, all)
+	}
+	pressKey(t, m, "a")
+	if got := m.selectedSourceCount(); got != 0 {
+		t.Fatalf("after second a selected = %d, want 0", got)
+	}
+}
+
+func TestPackageKeybindingsAndBack(t *testing.T) {
+	m := packagesModel(110, 34)
+	current := m.flow.ItemOrder[m.flow.ItemCursor]
+	if !m.flow.SelectedItems[current] {
+		t.Fatalf("expected %s selected by default", current)
+	}
+	pressKey(t, m, "space")
+	if m.flow.SelectedItems[current] {
+		t.Fatalf("space should deselect %s", current)
+	}
+
+	// Pinned items are locked and cannot be toggled.
+	pinnedIndex := -1
+	for i, id := range m.flow.ItemOrder {
+		if id == "npm:typescript" {
+			pinnedIndex = i
+			break
+		}
+	}
+	if pinnedIndex < 0 {
+		t.Fatal("demo dataset is missing npm:typescript")
+	}
+	m.flow.ItemCursor = pinnedIndex
+	pressKey(t, m, "space")
+	if m.flow.SelectedItems["npm:typescript"] {
+		t.Fatal("pinned item was selected")
+	}
+
+	// a selects all unlocked items, then clears all of them.
+	pressKey(t, m, "a")
+	if got, want := len(m.flow.SelectedItems), len(state.DefaultSelection(m.flow.Groups)); got != want {
+		t.Fatalf("a selected %d items, want %d", got, want)
+	}
+	pressKey(t, m, "a")
+	if len(m.flow.SelectedItems) != 0 {
+		t.Fatalf("a should clear all from the full selection: %v", m.flow.SelectedItems)
+	}
+
+	// esc clears a filter first, then goes back to sources.
+	m.filter = "7zip"
+	m.filterInput.SetValue("7zip")
+	m.cursorToVisible()
+	pressKey(t, m, "esc")
+	if m.phase != phasePackages || m.filter != "" {
+		t.Fatalf("first esc: phase=%v filter=%q", m.phase, m.filter)
+	}
+	pressKey(t, m, "esc")
+	if m.phase != phaseSources || m.flow.Stage != state.StageSources {
+		t.Fatalf("second esc: phase=%v stage=%v", m.phase, m.flow.Stage)
+	}
+}
+
+func TestCopyAndExitKeysOnSummary(t *testing.T) {
+	m := summaryModel(110, 34)
+	cmd := pressKey(t, m, "c")
+	if cmd == nil {
+		t.Fatal("c should return a clipboard command")
+	}
+	if m.toastText != "copied" || m.toastFrames != 20 {
+		t.Fatalf("toast = %q frames=%d", m.toastText, m.toastFrames)
+	}
+
+	for i := 0; i < 20; i++ {
+		m.Update(tickMsg{})
+	}
+	if m.toastText != "" || m.toastFrames != 0 {
+		t.Fatalf("toast did not expire: %q frames=%d", m.toastText, m.toastFrames)
+	}
+
+	cmd = pressKey(t, m, "enter")
+	if cmd == nil {
+		t.Fatal("enter on summary should quit")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatalf("enter returned %T, want tea.QuitMsg", cmd())
+	}
+	if m.ExitCode() != 1 || m.exitCode != 1 {
+		t.Fatalf("summary exit code = %d / %d", m.ExitCode(), m.exitCode)
+	}
+
+	// q in the sources stage cancels with 130.
+	m2 := newSized(t, 110, 34)
+	cmd = pressKey(t, m2, "q")
+	if cmd == nil {
+		t.Fatal("q should quit")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatalf("q returned %T, want tea.QuitMsg", cmd())
+	}
+	if m2.ExitCode() != 130 {
+		t.Fatalf("q exit code = %d", m2.ExitCode())
+	}
+}
+
+func TestFinishStatesAndAnimationSmoke(t *testing.T) {
+	// Failed demo run: static failure summary with exit code 1.
+	failed := summaryModel(110, 34)
+	screen := ansi.Strip(renderContent(failed))
+	for _, want := range []string{"Finished with issues", "NEEDS ATTENTION", "10 upgraded · 1 failed", "7-Zip"} {
+		if !strings.Contains(screen, want) {
+			t.Fatalf("failed summary missing %q:\n%s", want, screen)
+		}
+	}
+	if text, code := failed.summaryText(); text != "Done: 10 upgraded, 1 failed." || code != 1 {
+		t.Fatalf("summaryText = %q, %d", text, code)
+	}
+	if failed.ExitCode() != 1 {
+		t.Fatalf("failed summary exit = %d", failed.ExitCode())
+	}
+
+	// Clean finish.
+	clean := newSized(t, 110, 34)
+	clean.phase = phaseDone
+	clean.summary = summaryInfo{upgraded: 2}
+	clean.layout()
+	if screen := ansi.Strip(renderContent(clean)); !strings.Contains(screen, "All set") {
+		t.Fatalf("clean summary missing headline:\n%s", screen)
+	}
+	if clean.ExitCode() != 0 {
+		t.Fatalf("clean summary exit = %d", clean.ExitCode())
+	}
+
+	// Cancelled from the running stage (demo mode never spawns anything).
+	cancelled := packagesModel(110, 34)
+	cancelled.startRun()
+	pressKey(t, cancelled, "esc")
+	if cancelled.phase != phaseDone {
+		t.Fatalf("esc did not finish the demo run: phase=%v", cancelled.phase)
+	}
+	if screen := ansi.Strip(renderContent(cancelled)); !strings.Contains(screen, "Run cancelled") {
+		t.Fatalf("cancelled summary missing headline:\n%s", screen)
+	}
+	if cancelled.ExitCode() != 130 {
+		t.Fatalf("cancelled exit = %d", cancelled.ExitCode())
+	}
+
+	// Nothing to do.
+	noWork := newSized(t, 110, 34)
+	noWork.finishWithNoWork()
+	if screen := ansi.Strip(renderContent(noWork)); !strings.Contains(screen, "Nothing to do") {
+		t.Fatalf("no-work summary missing headline:\n%s", screen)
+	}
+	if noWork.ExitCode() != 0 {
+		t.Fatalf("no-work exit = %d", noWork.ExitCode())
+	}
+
+	// Progress eases toward its target, then snaps; tick advances the frame.
+	anim := newSized(t, 110, 34)
+	anim.progressShown = 0
+	anim.progressTarget = 1
+	anim.animate()
+	if anim.progressShown <= 0 || anim.progressShown >= 1 {
+		t.Fatalf("progress should ease, got %v", anim.progressShown)
+	}
+	for i := 0; i < 60; i++ {
+		anim.animate()
+	}
+	if anim.progressShown != 1 {
+		t.Fatalf("progress did not reach target: %v", anim.progressShown)
+	}
+	frameBefore := anim.frame
+	anim.Update(tickMsg{})
+	if anim.frame != frameBefore+1 {
+		t.Fatalf("tick did not advance frame: %d -> %d", frameBefore, anim.frame)
+	}
+}
+
+func TestPackageListTruncatesLongLabelsOnResize(t *testing.T) {
+	longName := "VeryLong" + strings.Repeat("PackageName", 18)
+	build := func(width, height int) string {
+		m := snapshotModel(width, height)
+		m.items[0].Name = longName
+		m.startScan()
+		for m.phase == phaseScanning {
+			m.advanceScan()
+		}
+		m.flow.ItemCursor = 0
+		m.layout()
+		content := renderContent(m)
+		checkFits(t, content, width, height)
+		screen := ansi.Strip(content)
+		if strings.Contains(screen, longName) {
+			t.Fatalf("%dx%d: long label was not truncated:\n%s", width, height, screen)
+		}
+		line := lineContaining(screen, "VeryLong")
+		if line == "" || !strings.Contains(line, "…") {
+			t.Fatalf("%dx%d: expected an ellipsised row, got %q", width, height, line)
+		}
+		return line
+	}
+
+	narrow := build(90, 24)
+	wide := build(160, 50)
+	if !strings.Contains(narrow, longName[:30]) || strings.Contains(narrow, longName[:70]) {
+		t.Fatalf("narrow row did not re-truncate: %q", narrow)
+	}
+	if !strings.Contains(wide, longName[:70]) || strings.Contains(wide, longName[:150]) {
+		t.Fatalf("wide row did not re-truncate: %q", wide)
+	}
+}
+
+func TestPackageListEmptyAndShrink(t *testing.T) {
+	// Empty list shows the friendly empty state.
+	empty := snapshotModel(110, 34)
+	empty.items = nil
+	empty.startScan()
+	for empty.phase == phaseScanning {
+		empty.advanceScan()
+	}
+	content := renderContent(empty)
+	checkFits(t, content, 110, 34)
+	screen := ansi.Strip(content)
+	for _, want := range []string{"Everything is up to date", "No upgrades available in the selected sources."} {
+		if !strings.Contains(screen, want) {
+			t.Fatalf("empty state missing %q:\n%s", want, screen)
+		}
+	}
+	if strings.Contains(screen, "opencode-ai") {
+		t.Fatalf("empty state kept an old item:\n%s", screen)
+	}
+
+	// Shrinking the dataset removes stale rows and keeps the cursor valid.
+	m := packagesModel(110, 34)
+	m.items = m.items[:2]
+	m.startScan()
+	for m.phase == phaseScanning {
+		m.advanceScan()
+	}
+	if len(m.flow.ItemOrder) != 2 {
+		t.Fatalf("item order = %v", m.flow.ItemOrder)
+	}
+	if m.flow.ItemCursor < 0 || m.flow.ItemCursor >= len(m.flow.ItemOrder) {
+		t.Fatalf("cursor out of range: %d of %d", m.flow.ItemCursor, len(m.flow.ItemOrder))
+	}
+	content = renderContent(m)
+	checkFits(t, content, 110, 34)
+	screen = ansi.Strip(content)
+	if strings.Contains(screen, "7-Zip") {
+		t.Fatalf("stale row survived the shrink:\n%s", screen)
+	}
+	if !strings.Contains(screen, "opencode-ai") {
+		t.Fatalf("kept row missing:\n%s", screen)
+	}
+}
+
+func TestScanStatusRowsUpdateInPlaceAndClear(t *testing.T) {
+	m := newSized(t, 110, 34)
+	if screen := ansi.Strip(renderContent(m)); strings.Contains(screen, "Scanning sources") || strings.Contains(screen, "scanning…") {
+		t.Fatalf("status rows visible before the scan:\n%s", screen)
+	}
+
+	m.startScan()
+	screen := ansi.Strip(renderContent(m))
+	if !strings.Contains(screen, "Scanning sources") || !strings.Contains(screen, "0 / 5") {
+		t.Fatalf("scanning header missing:\n%s", screen)
+	}
+	if got := strings.Count(screen, "Global npm packages"); got != 1 {
+		t.Fatalf("expected one npm row, got %d:\n%s", got, screen)
+	}
+	if !strings.Contains(screen, "scanning…") {
+		t.Fatalf("scanning status missing:\n%s", screen)
+	}
+
+	indexBefore := m.scanIndex
+	m.handleEvent(scanDoneMsg{sourceID: "npm", items: []types.UpgradeItem{{}, {}, {}}})
+	if m.scanIndex != indexBefore+1 {
+		t.Fatalf("scanIndex = %d, want %d", m.scanIndex, indexBefore+1)
+	}
+	screen = ansi.Strip(renderContent(m))
+	if !strings.Contains(screen, "3 upgrades found") {
+		t.Fatalf("settled row did not update in place:\n%s", screen)
+	}
+	if got := strings.Count(screen, "Global npm packages"); got != 1 {
+		t.Fatalf("settled row was appended instead of updated (count=%d):\n%s", got, screen)
+	}
+
+	indexBefore = m.scanIndex
+	m.handleEvent(scanDoneMsg{sourceID: "no-such-source", items: []types.UpgradeItem{{}}})
+	if m.scanIndex != indexBefore {
+		t.Fatalf("unknown source changed scanIndex: %d -> %d", indexBefore, m.scanIndex)
+	}
+	m.handleEvent(scanErrorMsg{sourceID: "winget", message: "boom"})
+	if m.scanIndex != indexBefore+1 {
+		t.Fatalf("scan error did not settle its row: %d -> %d", indexBefore, m.scanIndex)
+	}
+	screen = ansi.Strip(renderContent(m))
+	if !strings.Contains(screen, "failed") {
+		t.Fatalf("error status missing:\n%s", screen)
+	}
+	if got := strings.Count(screen, "Windows Package Manager"); got != 1 {
+		t.Fatalf("failed row duplicated (count=%d):\n%s", got, screen)
+	}
+
+	m.handleEvent(scanFinishedMsg{result: engine.ScanResult{}})
+	if m.phase != phasePackages {
+		t.Fatalf("phase = %v, want packages", m.phase)
+	}
+	screen = ansi.Strip(renderContent(m))
+	for _, gone := range []string{"Scanning sources", "scanning…", "failed"} {
+		if strings.Contains(screen, gone) {
+			t.Fatalf("status rows were not cleared (%q present):\n%s", gone, screen)
+		}
+	}
+}
+
+func TestScanRowsTruncateLongTitlesKeepingStatus(t *testing.T) {
+	m := snapshotModel(64, 20)
+	m.sources[0].Title = "Global npm packages " + strings.Repeat("with a very long descriptive title ", 4)
+	m.startScan()
+	m.handleEvent(scanDoneMsg{sourceID: "npm", items: []types.UpgradeItem{{}, {}, {}}})
+
+	content := renderContent(m)
+	checkFits(t, content, 64, 20)
+	screen := ansi.Strip(content)
+	line := lineContaining(screen, "Global npm packages")
+	if line == "" {
+		t.Fatalf("source row missing:\n%s", screen)
+	}
+	if !strings.Contains(line, "…") {
+		t.Fatalf("long title was not truncated: %q", line)
+	}
+	if !strings.Contains(line, "3 upgrades found") {
+		t.Fatalf("status was pushed off the row: %q", line)
+	}
+}

@@ -65,6 +65,10 @@ The header carries the phase and a 4-step indicator (Sources → Packages →
 Upgrade → Summary). Package rows show `current → latest`, `pinned` and
 `not found` badges; locked rows cannot be selected.
 
+The TUI uses a fixed light/dark hex palette (gradients and accents) chosen from
+the terminal background colour, with dark as the fallback. Unlike `updater-tui`,
+the colours are not limited to ANSI palette slots 0–15.
+
 ## Configuration
 
 User config: `%USERPROFILE%\.config\updater\config.json` (falls back to `$HOME`,
@@ -196,5 +200,6 @@ Design rules:
   `CREATE_NO_WINDOW` so it cannot draw over the TUI; `.cmd`/`.bat` shims go
   through `cmd.exe /d /s /c`. Console modes are snapshotted and restored around
   every child.
-- Styling is palette-aware through `lipgloss.LightDark`; the header, cards and
-  overlays use gradient blends and the terminal's own palette.
+- Styling is palette-aware through `lipgloss.LightDark` with a fixed light/dark
+  hex palette; the header, cards and overlays use hex-blended gradients (not the
+  terminal's ANSI palette slots).

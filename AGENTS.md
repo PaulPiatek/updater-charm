@@ -91,6 +91,10 @@ apply.
 - UI is Bubble Tea v2 (`View() tea.View`, alt screen, declarative fields).
   Lip Gloss v2 layers/compositor draw the Huh confirm dialog and Glamour help
   overlay; gradient helpers and palette-aware colors live in `internal/app`.
+  The Go TUI deliberately uses a fixed light/dark **hex** palette (selected from
+  `tea.BackgroundColorMsg`, dark fallback) and hex-blended gradients, not the
+  old updater-tui ANSI-slot-only (`0–15`) contract; `internal/app/theme_test.go`
+  guards the palette values, source colors, shimmer and light/dark switching.
   `--demo` uses the sample dataset in `internal/app/demo.go` for previews;
   default mode uses `engine.Discover` + async `engine.Scan`/`ApplyGroup`.
 - Keep `go:embed` PowerShell scripts in sync when changing Windows Update

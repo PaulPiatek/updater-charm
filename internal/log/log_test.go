@@ -289,3 +289,79 @@ func TestProcLogEvents(t *testing.T) {
 		t.Fatal("timers kept firing after exit")
 	}
 }
+
+func TestNestedArraysStayReadable(t *testing.T) {
+	setupLog(t, "info")
+	Log("config.load", Fields{
+		"scripts": []any{
+			map[string]any{
+				"name":        "a",
+				"path":        "a.ps1",
+				"interpreter": nil,
+				"args":        []string{"--flag", "value"},
+			},
+		},
+		"ids": []string{"1", "2"},
+	}, Info)
+
+	entries := entriesOf(t, Path())
+	scripts, ok := entries[0]["scripts"].([]any)
+	if !ok || len(scripts) != 1 {
+		t.Fatalf("scripts not readable: %v", entries[0]["scripts"])
+	}
+	first, ok := scripts[0].(map[string]any)
+	if !ok {
+		t.Fatalf("script entry not readable: %v", scripts[0])
+	}
+	args, ok := first["args"].([]any)
+	if !ok || len(args) != 2 || args[0] != "--flag" || args[1] != "value" {
+		t.Fatalf("args not readable: %v", first["args"])
+	}
+	ids, ok := entries[0]["ids"].([]any)
+	if !ok || len(ids) != 2 || ids[0] != "1" || ids[1] != "2" {
+		t.Fatalf("ids not readable: %v", entries[0]["ids"])
+	}
+}
+
+func TestSessionEndRecordsExitCodeAndLevel(t *testing.T) {
+	setupLog(t, "info")
+	Start(Fields{"version": "1.2.3"})
+	End(1, Fields{"interactive": false})
+
+	entries := entriesOf(t, Path())
+	last := entries[len(entries)-1]
+	if last["event"] != "session.end" {
+		t.Fatalf("event = %v", last["event"])
+	}
+	if last["exitCode"] != float64(1) {
+		t.Fatalf("exitCode = %v", last["exitCode"])
+	}
+	if last["level"] != "warn" {
+		t.Fatalf("level = %v", last["level"])
+	}
+	if last["interactive"] != false {
+		t.Fatalf("interactive = %v", last["interactive"])
+	}
+}
+
+func TestSetFileCreatesDirectoryAndWins(t *testing.T) {
+	dir := setupLog(t, "info")
+	custom := filepath.Join(dir, "nested", "deep", "custom.log")
+	SetFile(custom)
+	Log("test.custom", Fields{"x": 1}, Info)
+
+	if Path() != custom {
+		t.Fatalf("path = %q, want %q", Path(), custom)
+	}
+	entries := entriesOf(t, custom)
+	if len(entries) != 1 || entries[0]["event"] != "test.custom" {
+		t.Fatalf("entries = %v", entries)
+	}
+	files, err := os.ReadDir(filepath.Dir(custom))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Name() != "custom.log" {
+		t.Fatalf("unexpected files next to custom log: %v", files)
+	}
+}

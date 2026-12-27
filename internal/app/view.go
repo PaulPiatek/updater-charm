@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"updater-charm/internal/log"
 	"updater-charm/internal/state"
@@ -329,14 +330,19 @@ func (m *Model) scanView(p palette) []string {
 			icon = lipgloss.NewStyle().Foreground(p.dim).Render("○ ")
 		}
 		dot := lipgloss.NewStyle().Foreground(p.sourceColor(id)).Render("● ")
-		name := lipgloss.NewStyle().Foreground(p.text).Bold(true).Render(src.Title)
-		status := lipgloss.NewStyle().Foreground(p.muted).Render("  scanning…")
+		prefix := " " + icon + dot
+		statusText := "  scanning…"
+		status := lipgloss.NewStyle().Foreground(p.muted).Render(statusText)
 		if m.scanDone[i] && failed {
-			status = lipgloss.NewStyle().Foreground(p.fail).Render("  failed")
+			statusText = "  failed"
+			status = lipgloss.NewStyle().Foreground(p.fail).Render(statusText)
 		} else if m.scanDone[i] {
-			status = lipgloss.NewStyle().Foreground(p.ok).Render("  " + plural(src.Count, "upgrade") + " found")
+			statusText = "  " + plural(src.Count, "upgrade") + " found"
+			status = lipgloss.NewStyle().Foreground(p.ok).Render(statusText)
 		}
-		lines = append(lines, " "+icon+dot+name+status)
+		nameWidth := innerW - ansi.StringWidth(ansi.Strip(prefix)) - ansi.StringWidth(statusText)
+		name := lipgloss.NewStyle().Foreground(p.text).Bold(true).Render(clipWidth(src.Title, max(1, nameWidth)))
+		lines = append(lines, prefix+name+status)
 	}
 	return lines
 }

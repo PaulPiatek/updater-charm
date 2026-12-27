@@ -1,7 +1,6 @@
 package proc
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"io"
@@ -132,13 +131,14 @@ func run(ctx context.Context, command []string, options Options) (Result, error)
 func pump(r io.Reader, which string, emit func(stream, line string), procLog *log.ProcLog) (string, error) {
 	var out strings.Builder
 	var lineBuf strings.Builder
-	reader := bufio.NewReader(r)
+	buf := make([]byte, 32*1024)
 	for {
-		chunk, err := reader.ReadString('\n')
-		if len(chunk) > 0 {
-			procLog.Push(which, []byte(chunk))
-			out.WriteString(chunk)
-			lineBuf.WriteString(chunk)
+		n, err := r.Read(buf)
+		if n > 0 {
+			chunk := buf[:n]
+			procLog.Push(which, chunk)
+			out.Write(chunk)
+			lineBuf.Write(chunk)
 			for {
 				text := lineBuf.String()
 				index := strings.IndexByte(text, '\n')
