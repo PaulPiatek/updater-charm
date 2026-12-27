@@ -27,9 +27,9 @@ apply.
   ```
 - **Never use recursive deletes** (`rm -rf`, `Remove-Item -Recurse`). Remove
   explicit files/dirs only. Tests use `t.TempDir()`.
-- **Before each commit**, bump `VERSION` (patch increment, keep the `-dev`
-  suffix, e.g. `0.4.0-dev` → `0.4.1-dev`) so every build/install changes the
-  reported version.
+- **Before each commit**, bump `VERSION` (patch increment, plain `X.Y.Z`
+  with no `-dev` or other suffix, e.g. `0.4.0` → `0.4.1`) so every
+  build/install changes the reported version.
 - When launching the TUI in a Rex preview pane, set `UPDATER_LOG_DIR` to
   `.tmp/logs` and pass `--demo` so no real package managers/config paths are
   touched. `--demo` is development-only.

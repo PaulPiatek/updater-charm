@@ -15,7 +15,7 @@ go run ./scripts/build
 powershell -File scripts/install.ps1 --yes --bin-dir .\.tmp\bin
 ```
 
-Both version outputs must match `VERSION` (e.g. `0.4.0-dev` / `0.4.0.0`).
+Both version outputs must match `VERSION` (e.g. `0.4.0` / `0.4.0.0`).
 
 ## 1. Headless dry run (no changes)
 
