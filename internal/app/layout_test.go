@@ -38,11 +38,71 @@ func checkFits(t *testing.T, content string, width, height int) {
 }
 
 func TestViewFitsTerminal(t *testing.T) {
-	sizes := [][2]int{{80, 24}, {110, 34}, {160, 50}}
+	sizes := [][2]int{{40, 18}, {48, 22}, {80, 24}, {110, 34}, {160, 50}}
 	for _, size := range sizes {
 		m := newSized(t, size[0], size[1])
 		checkFits(t, renderContent(m), size[0], size[1])
 	}
+}
+
+func TestScreensFitNarrowPane(t *testing.T) {
+	screens := []struct {
+		name string
+		make func(width, height int) *Model
+	}{
+		{"sources", func(w, h int) *Model { return snapshotModel(w, h) }},
+		{"scanning", scanModel},
+		{"packages", packagesModel},
+		{"running", runningModel},
+		{"summary", summaryModel},
+		{"help", func(w, h int) *Model {
+			m := snapshotModel(w, h)
+			m.openHelp()
+			return m
+		}},
+		{"confirm", func(w, h int) *Model {
+			m := packagesModel(w, h)
+			_ = m.openConfirm()
+			return m
+		}},
+	}
+	sizes := [][2]int{{40, 18}, {48, 22}}
+	for _, size := range sizes {
+		for _, screen := range screens {
+			t.Run(fmt.Sprintf("%s_%dx%d", screen.name, size[0], size[1]), func(t *testing.T) {
+				m := screen.make(size[0], size[1])
+				content := renderContent(m)
+				checkFits(t, content, size[0], size[1])
+				if strings.Contains(ansi.Strip(content), "resize to at least") {
+					t.Fatalf("%dx%d: rendered the too-small notice", size[0], size[1])
+				}
+			})
+		}
+	}
+}
+
+func TestNarrowEmptyState(t *testing.T) {
+	for _, width := range []int{40, 48} {
+		m := snapshotModel(width, 22)
+		m.items = nil
+		m.startScan()
+		for m.phase == phaseScanning {
+			m.advanceScan()
+		}
+		content := renderContent(m)
+		checkFits(t, content, width, 22)
+		screen := ansi.Strip(content)
+		if !strings.Contains(screen, "Everything is up to date") {
+			t.Fatalf("%d: empty state missing headline:\n%s", width, screen)
+		}
+	}
+}
+
+func TestDryRunKpiLabelsFitNarrowPane(t *testing.T) {
+	m := summaryModel(48, 22)
+	m.opts.DryRun = true
+	content := renderContent(m)
+	checkFits(t, content, 48, 22)
 }
 
 func TestOverlaysFit(t *testing.T) {

@@ -40,11 +40,16 @@ func plural(n int, word string) string {
 	return fmt.Sprintf("%d %ss", n, word)
 }
 
+const (
+	minWidth  = 40
+	minHeight = 18
+)
+
 func (m *Model) View() tea.View {
 	p := newPalette(m.dark)
-	if m.width < 64 || m.height < 20 {
+	if m.width < minWidth || m.height < minHeight {
 		msg := lipgloss.NewStyle().Foreground(p.accent).Bold(true).Render("◆ updater") + "\n\n" +
-			lipgloss.NewStyle().Foreground(p.muted).Render(fmt.Sprintf("pane is %d×%d — resize to at least 64×20", m.width, m.height))
+			lipgloss.NewStyle().Foreground(p.muted).Render(fmt.Sprintf("pane is %d×%d — resize to at least %d×%d", m.width, m.height, minWidth, minHeight))
 		content := lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, msg)
 		v := tea.NewView(content)
 		v.AltScreen = true
@@ -428,8 +433,8 @@ func (m *Model) packagesView(p palette) []string {
 			bigText = "No packages match"
 			subText = fmt.Sprintf("Nothing matches “%s”. Press esc to clear the filter.", m.filter)
 		}
-		big := p.gradient(bigText, phase)
-		sub := lipgloss.NewStyle().Foreground(p.muted).Render(subText)
+		big := p.gradient(clipWidth(bigText, innerW), phase)
+		sub := lipgloss.NewStyle().Foreground(p.muted).Render(clipWidth(subText, innerW))
 		lines = append(lines,
 			lipgloss.NewStyle().Width(innerW).AlignHorizontal(lipgloss.Center).Render(big),
 			lipgloss.NewStyle().Width(innerW).AlignHorizontal(lipgloss.Center).Render(sub),
@@ -705,7 +710,11 @@ func (m *Model) doneView(p palette) []string {
 	if m.opts.DryRun {
 		action = "would upgrade"
 	}
-	right := pill(fmt.Sprintf("%d %s · %d failed", s.upgraded, action, s.failed), p.chipText, p.chipBg)
+	pillText := fmt.Sprintf("%d %s · %d failed", s.upgraded, action, s.failed)
+	if innerW < 56 {
+		pillText = fmt.Sprintf("%d ok · %d fail", s.upgraded, s.failed)
+	}
+	right := pill(pillText, p.chipText, p.chipBg)
 	lines = append(lines, renderSplit(single(title), single(right), innerW, plainStyle, 2))
 	lines = append(lines, lipgloss.NewStyle().Foreground(p.muted).Render(subtitle))
 	lines = append(lines, "")
@@ -756,6 +765,9 @@ func (m *Model) kpiTiles(p palette, s summaryInfo) []string {
 	upgradedLabel := "UPGRADED"
 	if m.opts.DryRun {
 		upgradedLabel = "WOULD UPGRADE"
+		if tileW-4 < len(upgradedLabel) {
+			upgradedLabel = "UPGRADE"
+		}
 	}
 	tiles := []struct {
 		label string
