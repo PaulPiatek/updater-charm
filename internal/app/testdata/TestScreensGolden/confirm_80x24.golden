@@ -1,0 +1,24 @@
+◆ updater  v0.4.0-dev                                                ● PACKAGES 
+────────────────────────────────────────────────────────────────────────────────
+ ✓ Sources ━━ ● Packages ━━ ○ Upgrade ━━ ○ Summary                              
+                                                                                
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  Choose upgrades                                   11 selected · 2 skipped   │
+│  Space toggles · A selects all · / filters · Esc goes back to sources        │
+│     ╭──────────────────────────────────────────────────────────────────╮     │
+│  ◆ G│                                                                  │───  │
+│    ✓│  ┃ Start the upgrade?                                            │5.0  │
+│    ⊘│  ┃ 11 packages selected — this runs the real upgrade commands.   │7.2  │
+│  ▌ ✓│  ┃                                                               │5.1  │
+│    ✓│  ┃                     Upgrade     Cancel                        │6.0  │
+│     │                                                                  │     │
+│  ◆ W╰──────────────────────────────────────────────────────────────────╯───  │
+│    ✓ Git                                                    2.47.0 → 2.47.1  │
+│    ✓ PowerShell                                               7.4.5 → 7.4.6  │
+│    ✓ 7-Zip                                                    24.08 → 24.09  │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                                
+  enter  confirm    ←/→  toggle    esc  cancel                       DEMO DATA  

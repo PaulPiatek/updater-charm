@@ -1,0 +1,24 @@
+◆ updater  v0.4.0-dev                                                 ● SUMMARY 
+────────────────────────────────────────────────────────────────────────────────
+ ✓ Sources ━━ ✓ Packages ━━ ✓ Upgrade ━━ ● Summary                              
+                                                                                
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│  Finished with issues                               10 upgraded · 1 failed   │
+│  Some packages need a second look.                                           │
+│                                                                              │
+│  ╭─────────────────────╮  ╭─────────────────────╮  ╭─────────────────────╮   │
+│  │ UPGRADED            │  │ FAILED              │  │ SKIPPED             │   │
+│  │ 10                  │  │ 1                   │  │ 2                   │   │
+│  ╰─────────────────────╯  ╰─────────────────────╯  ╰─────────────────────╯   │
+│                                                                              │
+│   ⚠ restart required to finish   Some updates only take effect after a reb…  │
+│                                                                              │
+│  NEEDS ATTENTION                                                             │
+│    … +1 more                                                                 │
+│                                                                              │
+│  log  %TEMP%\updater-tui\updater-<timestamp>-<pid>.log                       │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                                
+  c  copy report    enter / q  exit                                  DEMO DATA  

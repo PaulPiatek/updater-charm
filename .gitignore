@@ -1,0 +1,21 @@
+# Go toolchain caches kept inside the repo (see AGENTS.md)
+.gopath/
+.cache/
+.tmp/
+dist/
+
+# Generated Windows version resource (scripts/build)
+cmd/updater-tui/*.syso
+
+# Build / test artifacts
+*.exe
+*.test
+*.prof
+coverage.out
+
+# Editors and OS noise
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+Desktop.ini

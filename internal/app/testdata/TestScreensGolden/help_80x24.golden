@@ -1,0 +1,24 @@
+◆ updater  v0.4.0-dev                                                 ● SOURCES 
+────────────────────────────────────────────────────────────────────────────────
+ ● Sources ━━ ○ Packages ━━ ○ Upgrade ━━ ○ Summary                              
+         ╭────────────────────────────────────────────────────────────╮         
+╭────────│                                                            │────────╮
+│        │                                                            │        │
+│  Choose│     Keys & flow                                            │ected   │
+│  Pick w│                                                            │        │
+│        │    Sources   ↑↓  move ·  space  toggle ·  a  all/none ·    │        │
+│  ▌ ✓ ● │     enter  scan                                            │grades  │
+│        │                                                            │        │
+│    ✓ ● │    Packages   ↑↓  move ·  space  toggle ·  a  all/none ·   │grades  │
+│        │     /  filter ·  enter  upgrade ·  esc  back               │        │
+│    ✓ ● │                                                            │grades  │
+│        │    Upgrade   esc  cancels the run                          │        │
+│    ✓ ● │                                                            │grades  │
+│        │    Summary   c  copies the report ·  enter  /  q  exits    │        │
+│    ✓ ● │                                                            │grades  │
+│        │     ?  closes this help ·  q  quits the app                │        │
+│        │                                                            │        │
+│        ╰────────────────────────────────────────────────────────────╯        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+                                                                                
+  ↑↓  move    space  toggle    a  all/none    enter  scan    q  q…   DEMO DATA  
