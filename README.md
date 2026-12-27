@@ -26,7 +26,7 @@ updater-charm [options]
 | Flag | Meaning |
 | --- | --- |
 | `-n, --dry-run` | Show what would be upgraded without changing anything. |
-| `-y, --yes` | Skip pickers and upgrade everything (also runs without a TTY). |
+| `-y, --yes` | Skip pickers and upgrade everything (shows the TUI when interactive; headless without a TTY). |
 | `--json` | Print upgradable items as JSON and exit. |
 | `--source <id>` | Only use this source (repeatable). |
 | `--log <path>` | Write the diagnostic log here (default `%TEMP%\updater-tui`). |
@@ -34,8 +34,11 @@ updater-charm [options]
 | `--no-log` | Do not write a log at all. |
 | `-h, --help`, `-v, --version` | Help / version. |
 
-Interactive mode is used only when stdin and stdout are TTYs and neither
-`--json` nor `--yes` is given. Any other run takes the headless path.
+Interactive mode is used when stdin and stdout are TTYs and `--json` is not
+given. `--yes` still shows the TUI when interactive: it pre-selects every
+available source and upgrade and starts the scan/apply immediately, skipping
+the pickers and the confirm dialog. Without a TTY (or with `--json`) the
+headless path is used.
 
 ### Exit codes
 

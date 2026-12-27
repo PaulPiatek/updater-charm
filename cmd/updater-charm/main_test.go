@@ -88,3 +88,21 @@ func TestHelpTextMentionsContractFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestUseTUIIgnoresYesWhenTTY(t *testing.T) {
+	base := cli{}
+	if !useTUI(true, true, base) {
+		t.Fatal("TTY should use the TUI")
+	}
+	withYes := cli{yes: true}
+	if !useTUI(true, true, withYes) {
+		t.Fatal("--yes on a TTY should still use the TUI")
+	}
+	withJSON := cli{json: true}
+	if useTUI(true, true, withJSON) {
+		t.Fatal("--json must stay headless")
+	}
+	if useTUI(false, true, base) || useTUI(true, false, base) {
+		t.Fatal("non-TTY must stay headless")
+	}
+}

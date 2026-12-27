@@ -22,7 +22,7 @@ Usage:
 
 Options:
   -n, --dry-run        Show what would be upgraded without changing anything.
-  -y, --yes            Skip the pickers and upgrade everything.
+  -y, --yes            Skip the pickers and upgrade everything (TUI when interactive).
       --json           Print upgradable packages as JSON and exit.
       --source <id>    Only use the given source (repeatable).
       --log <path>     Write the diagnostic log to this file (default folder: %TEMP%\updater-tui).
@@ -158,6 +158,10 @@ func isTTY(file *os.File) bool {
 	return info.Mode()&os.ModeCharDevice != 0
 }
 
+func useTUI(stdinTTY, stdoutTTY bool, parsed cli) bool {
+	return stdinTTY && stdoutTTY && !parsed.json
+}
+
 func main() {
 	started := time.Now()
 
@@ -176,7 +180,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	interactive := isTTY(os.Stdin) && isTTY(os.Stdout) && !parsed.json && !parsed.yes
+	interactive := useTUI(isTTY(os.Stdin), isTTY(os.Stdout), parsed)
 
 	if parsed.noLog {
 		log.SetLevel(log.Off)
@@ -207,6 +211,7 @@ func main() {
 			Version:      version.Version,
 			Demo:         parsed.demo,
 			DryRun:       parsed.dryRun,
+			AutoYes:      parsed.yes,
 			SourceFilter: parsed.sources,
 		}))
 		finalModel, err := program.Run()

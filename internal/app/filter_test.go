@@ -126,3 +126,31 @@ func TestFooterBadgeReflectsMode(t *testing.T) {
 		t.Fatalf("dry-run badge wrong:\n%s", out)
 	}
 }
+
+func TestAutoYesSkipsPickers(t *testing.T) {
+	m := New(Options{Version: "0.4.0-dev", Demo: true, AutoYes: true})
+	m.width, m.height = 110, 34
+	m.layout()
+	_ = m.Init()
+	if m.phase != phaseScanning {
+		t.Fatalf("expected auto scan, phase=%v", m.phase)
+	}
+	for m.phase == phaseScanning {
+		m.advanceScan()
+	}
+	if m.phase != phaseRunning {
+		t.Fatalf("expected auto apply after scan, phase=%v", m.phase)
+	}
+	for i := 0; i < 200 && m.phase == phaseRunning; i++ {
+		m.frame++
+		m.advanceRun()
+		m.animate()
+	}
+	if m.phase != phaseDone || m.summary.upgraded == 0 {
+		t.Fatalf("phase=%v summary=%+v", m.phase, m.summary)
+	}
+	screen := ansi.Strip(renderContent(m))
+	if !strings.Contains(screen, "SUMMARY") || !strings.Contains(screen, "UPGRADED") {
+		t.Fatalf("summary screen missing:\n%s", screen)
+	}
+}

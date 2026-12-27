@@ -25,6 +25,7 @@ type Options struct {
 	Version      string
 	Demo         bool
 	DryRun       bool
+	AutoYes      bool
 	SourceFilter []string
 	Cwd          string
 }
@@ -208,6 +209,9 @@ func New(opts Options) *Model {
 
 func (m *Model) Init() tea.Cmd {
 	if m.opts.Demo {
+		if m.opts.AutoYes {
+			m.startScan()
+		}
 		return tea.Batch(tick(), m.spinner.Tick, tea.RequestBackgroundColor)
 	}
 	return tea.Batch(tick(), m.spinner.Tick, tea.RequestBackgroundColor, waitEvent(m.events), m.discoverCmd())
@@ -678,6 +682,9 @@ func (m *Model) finishScan() {
 	m.phase = phasePackages
 	log.Log("ui.stage", log.Fields{"stage": string(state.StagePackages)}, log.Info)
 	m.layout()
+	if m.opts.AutoYes {
+		m.startRun()
+	}
 }
 
 func (m *Model) startRun() {
@@ -921,6 +928,9 @@ func (m *Model) handleDiscovered(msg discoveredMsg) {
 	m.sources = sources
 	m.flow = state.InitialFlow(rows)
 	m.layout()
+	if m.opts.AutoYes {
+		m.startScan()
+	}
 }
 
 func (m *Model) handleEvent(msg tea.Msg) tea.Cmd {
@@ -958,6 +968,9 @@ func (m *Model) handleEvent(msg tea.Msg) tea.Cmd {
 		m.phase = phasePackages
 		log.Log("ui.stage", log.Fields{"stage": string(state.StagePackages)}, log.Info)
 		m.layout()
+		if m.opts.AutoYes {
+			m.startRun()
+		}
 	case resultMsg:
 		m.handleResult(event.result)
 	case applyFinishedMsg:
