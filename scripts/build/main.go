@@ -74,7 +74,7 @@ func main() {
 		"StringFileInfo": map[string]any{
 			"Comments":         "",
 			"CompanyName":      "Paul",
-			"FileDescription":  "Interactive terminal updater for npm, winget, Microsoft Store, Windows Update and custom scripts",
+			"FileDescription":  "Flight-deck full-screen terminal updater (Go + Charm) for npm, winget, Microsoft Store, Windows Update and custom scripts",
 			"FileVersion":      windowsVersion,
 			"InternalName":     "updater-charm",
 			"LegalCopyright":   "",

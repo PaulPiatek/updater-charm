@@ -1,12 +1,15 @@
 # updater-charm
 
-An interactive **full-screen terminal updater** for Windows, written in Go with
-the Charm stack (Bubble Tea v2, Lip Gloss v2, Bubbles v2, Huh, Glamour, Log).
-It upgrades globally installed npm packages, winget packages, Microsoft Store
-apps, pending Windows updates and user-defined scripts.
+A flight-deck full-screen terminal updater built with Go and the Charm stack
+(Bubble Tea v2, Lip Gloss v2, Bubbles v2, Huh, Glamour, Log): pick sources and
+packages, watch live progress and streamed output, then review the summary.
+Same sources, config and job as `updater-tui`, rebuilt as a native Windows
+executable with a richer TUI. It upgrades globally installed npm packages,
+winget packages, Microsoft Store apps, pending Windows updates and
+user-defined scripts.
 
-This is the Go rewrite of `updater-tui`; it keeps the same CLI contract, config
-files, diagnostic log format and source quirks, with a new flight-deck UI.
+It keeps the same CLI contract, config files, diagnostic log format and source
+quirks as `updater-tui`.
 
 ## Requirements
 
