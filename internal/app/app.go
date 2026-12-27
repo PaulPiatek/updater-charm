@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	huh "charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/harmonica"
 
 	"updater-charm/internal/engine"
 	"updater-charm/internal/log"
@@ -140,6 +142,11 @@ type Model struct {
 	progress       progress.Model
 	progressShown  float64
 	progressTarget float64
+	progressVel    float64
+	cursorGlow     float64
+	cursorVel      float64
+	progressSpring harmonica.Spring
+	cursorSpring   harmonica.Spring
 	spinner        spinner.Model
 	viewport       viewport.Model
 	output         []logLine
@@ -174,16 +181,18 @@ type Model struct {
 
 func New(opts Options) *Model {
 	m := &Model{
-		opts:          opts,
-		width:         110,
-		height:        34,
-		dark:          true,
-		keys:          defaultKeyMap(),
-		spinner:       spinner.New(spinner.WithSpinner(spinner.MiniDot)),
-		viewport:      viewport.New(viewport.WithWidth(60), viewport.WithHeight(12)),
-		filterInput:   textinput.New(),
-		events:        make(chan tea.Msg, 128),
-		progressShown: 0,
+		opts:           opts,
+		width:          110,
+		height:         34,
+		dark:           true,
+		keys:           defaultKeyMap(),
+		spinner:        spinner.New(spinner.WithSpinner(spinner.MiniDot)),
+		viewport:       viewport.New(viewport.WithWidth(60), viewport.WithHeight(12)),
+		filterInput:    textinput.New(),
+		events:         make(chan tea.Msg, 128),
+		progressShown:  0,
+		progressSpring: harmonica.NewSpring(harmonica.FPS(12), 18.0, 1.0),
+		cursorSpring:   harmonica.NewSpring(harmonica.FPS(12), 14.0, 1.0),
 	}
 	m.viewport.FillHeight = true
 	m.filterInput.Prompt = ""
@@ -335,17 +344,27 @@ func (m *Model) applyPalette() {
 }
 
 func (m *Model) animate() {
-	if m.progressShown != m.progressTarget {
-		diff := m.progressTarget - m.progressShown
-		if diff < 0 {
-			diff = -diff
-		}
-		if diff < 0.004 {
-			m.progressShown = m.progressTarget
-		} else {
-			m.progressShown += (m.progressTarget - m.progressShown) * 0.25
-		}
+	pos, vel := m.progressSpring.Update(m.progressShown, m.progressVel, m.progressTarget)
+	if math.Abs(pos-m.progressTarget) < 0.0005 && math.Abs(vel) < 0.0005 {
+		m.progressShown = m.progressTarget
+		m.progressVel = 0
+	} else {
+		m.progressShown = max(0, min(1, pos))
+		m.progressVel = vel
 	}
+	glow, glowVel := m.cursorSpring.Update(m.cursorGlow, m.cursorVel, 0)
+	if math.Abs(glow) < 0.002 && math.Abs(glowVel) < 0.002 {
+		m.cursorGlow = 0
+		m.cursorVel = 0
+	} else {
+		m.cursorGlow = glow
+		m.cursorVel = glowVel
+	}
+}
+
+func (m *Model) pulseCursor() {
+	m.cursorGlow = 1
+	m.cursorVel = 0
 }
 
 func (m *Model) innerWidth() int {
@@ -480,15 +499,19 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		switch {
 		case key.Matches(msg, m.keys.Up):
 			m.flow.SourceCursor = state.ClampIndex(m.flow.SourceCursor, -1, len(m.flow.Sources))
+			m.pulseCursor()
 		case key.Matches(msg, m.keys.Down):
 			m.flow.SourceCursor = state.ClampIndex(m.flow.SourceCursor, 1, len(m.flow.Sources))
+			m.pulseCursor()
 		case key.Matches(msg, m.keys.Toggle):
 			if row, ok := m.currentSource(); ok {
 				m.flow = state.ToggleSource(m.flow, row.ID)
+				m.pulseCursor()
 			}
 		case key.Matches(msg, m.keys.All):
 			allAvailable := state.AllSelectedSourcesAvailable(m.flow)
 			m.flow = state.SetAllSources(m.flow, len(m.flow.SelectedSources) != allAvailable)
+			m.pulseCursor()
 		case key.Matches(msg, m.keys.Enter):
 			m.startScan()
 		}
@@ -503,10 +526,12 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, m.keys.Toggle):
 			if id, ok := m.currentItemID(); ok {
 				m.flow = state.ToggleItem(m.flow, id)
+				m.pulseCursor()
 			}
 		case key.Matches(msg, m.keys.All):
 			allOn := len(m.flow.SelectedItems) == len(state.DefaultSelection(m.flow.Groups))
 			m.flow = state.SetAllItems(m.flow, !allOn)
+			m.pulseCursor()
 		case key.Matches(msg, m.keys.Enter):
 			if len(state.SelectedUpgradableIDs(m.flow)) > 0 {
 				return m, m.openConfirm()
@@ -613,6 +638,7 @@ func (m *Model) moveItemCursor(delta int) {
 	}
 	position = max(0, min(len(visible)-1, position+delta))
 	m.flow.ItemCursor = visible[position]
+	m.pulseCursor()
 }
 
 func (m *Model) startScan() {

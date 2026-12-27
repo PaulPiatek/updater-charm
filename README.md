@@ -1,7 +1,7 @@
 # updater-charm
 
 A flight-deck full-screen terminal updater built with Go and the Charm stack
-(Bubble Tea v2, Lip Gloss v2, Bubbles v2, Huh, Glamour, Log): pick sources and
+(Bubble Tea v2, Lip Gloss v2, Bubbles v2, Huh, Glamour, Harmonica, Log): pick sources and
 packages, watch live progress and streamed output, then review the summary.
 Same sources, config and job as `updater-tui`, rebuilt as a native Windows
 executable with a richer TUI. It upgrades globally installed npm packages,

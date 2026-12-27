@@ -194,6 +194,13 @@ func (m *Model) hints() []hintItem {
 	return hints
 }
 
+func (m *Model) cursorBackground(p palette) color.Color {
+	if m.cursorGlow <= 0 {
+		return p.cursorBg
+	}
+	return p.lift(p.cursorBg, min(0.45, m.cursorGlow*0.35))
+}
+
 func (m *Model) sourceByID(id string) sourceInfo {
 	for _, src := range m.sources {
 		if src.ID == id {
@@ -244,7 +251,7 @@ func (m *Model) sourceRow(p palette, src sourceInfo, index int) string {
 
 	base := lipgloss.NewStyle().Foreground(p.text)
 	if cursor {
-		base = base.Background(p.cursorBg).Foreground(p.cursorText)
+		base = base.Background(m.cursorBackground(p)).Foreground(p.cursorText)
 	}
 
 	bar := "  "
@@ -474,7 +481,7 @@ func (m *Model) packageRow(p palette, item types.UpgradeItem, index int) string 
 
 	base := lipgloss.NewStyle().Foreground(p.text)
 	if cursor {
-		base = base.Background(p.cursorBg).Foreground(p.cursorText)
+		base = base.Background(m.cursorBackground(p)).Foreground(p.cursorText)
 	}
 
 	bar := "  "
