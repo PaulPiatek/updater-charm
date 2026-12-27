@@ -199,8 +199,10 @@ func main() {
 	log.Start(log.Fields{"version": version.Version})
 
 	code := 1
+	reason := "headless"
 	var runErr error
 	if interactive {
+		reason = "unknown"
 		program := tea.NewProgram(app.New(app.Options{
 			Version:      version.Version,
 			Demo:         parsed.demo,
@@ -211,8 +213,12 @@ func main() {
 		runErr = err
 		if runErr != nil {
 			code = 1
+			reason = "error"
 		} else if model, ok := finalModel.(*app.Model); ok {
 			code = model.ExitCode()
+			if quitReason := model.QuitReason(); quitReason != "" {
+				reason = quitReason
+			}
 		} else {
 			code = 0
 		}
@@ -232,6 +238,7 @@ func main() {
 	log.End(code, log.Fields{
 		"interactive": interactive,
 		"durationMs":  time.Since(started).Milliseconds(),
+		"reason":      reason,
 	})
 	if code != 0 && !interactive {
 		if file := log.Path(); file != "" {

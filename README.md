@@ -144,7 +144,9 @@ The diagnostic log is on by default at `info`: one JSONL file per run in
 files / 2 MB total. Fields are clipped at 8 KB and lines at 32 KB. Events cover
 `session.start/end`, `config.load`, `discover.*`, `scan.*`, `proc.spawn/
 heartbeat/stall/exit/tail`, `console.mode`, `engine.*`, `store.*`, `wu.*`,
-`npm.*`, `winget.*`, `custom.*`, `ui.stage/summary`. Heartbeats run every 5 s
+`npm.*`, `winget.*`, `custom.*`, `ui.stage`, `ui.upgrade`, `ui.upgrade.end`,
+`ui.summary`, `ui.quit` (with `reason`), and `session.end` also records `reason`.
+Heartbeats run every 5 s
 and stall warnings every 180 s (a warning never kills the child).
 
 Environment overrides: `UPDATER_LOG_DIR`, `UPDATER_LOG_LEVEL`,

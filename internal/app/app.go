@@ -143,9 +143,10 @@ type Model struct {
 	viewport       viewport.Model
 	output         []logLine
 
-	results  []types.UpgradeResult
-	summary  summaryInfo
-	exitCode int
+	results    []types.UpgradeResult
+	summary    summaryInfo
+	exitCode   int
+	quitReason string
 
 	engine       *engine.Engine
 	events       chan tea.Msg
@@ -201,6 +202,7 @@ func New(opts Options) *Model {
 	m.flow = state.InitialFlow(rows)
 	m.applyPalette()
 	m.layout()
+	log.Log("ui.stage", log.Fields{"stage": string(state.StageSources)}, log.Info)
 	return m
 }
 
@@ -416,8 +418,7 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "?", "esc":
 			m.showHelp = false
 		case "q":
-			m.exitCode = 130
-			return m, tea.Quit
+			return m, m.quit(130, "q")
 		}
 		return m, nil
 	}
@@ -427,18 +428,19 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if m.phase == phaseDone {
 		switch k {
-		case "enter", "esc", "q", "ctrl+c":
+		case "enter", "esc", "q":
 			_, code := m.summaryText()
-			m.exitCode = code
-			return m, tea.Quit
+			return m, m.quit(code, "summary-key")
+		case "ctrl+c":
+			_, code := m.summaryText()
+			return m, m.quit(code, "ctrl+c")
 		case "c":
 			return m, m.copyOutput()
 		}
 		return m, nil
 	}
 	if k == "q" {
-		m.exitCode = 130
-		return m, tea.Quit
+		return m, m.quit(130, "q")
 	}
 	if m.phase == phaseRunning {
 		if k == "esc" || k == "ctrl+c" {
@@ -462,8 +464,11 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.layout()
 			return m, nil
 		}
-		m.exitCode = 130
-		return m, tea.Quit
+		reason := "escape"
+		if k == "ctrl+c" {
+			reason = "ctrl+c"
+		}
+		return m, m.quit(130, reason)
 	}
 
 	switch m.phase {
@@ -698,6 +703,11 @@ func (m *Model) startRun() {
 	m.runCancelled = false
 	m.phase = phaseRunning
 	log.Log("ui.stage", log.Fields{"stage": string(state.StageApplying), "items": len(m.runRows), "dryRun": m.opts.DryRun}, log.Info)
+	groupSources := map[string]bool{}
+	for _, item := range selectedItems {
+		groupSources[item.Source] = true
+	}
+	log.Log("ui.upgrade", log.Fields{"items": len(m.runRows), "groups": len(groupSources), "dryRun": m.opts.DryRun}, log.Info)
 	if m.opts.Demo {
 		m.activateRow(0)
 	} else {
@@ -819,6 +829,18 @@ func (m *Model) finishRun(cancelled bool) {
 	m.phase = phaseDone
 	m.summary = m.buildSummary(cancelled)
 	m.logSummary()
+	level := log.Info
+	if m.summary.failed > 0 || cancelled {
+		level = log.Warn
+	}
+	log.Log("ui.upgrade.end", log.Fields{
+		"ok":        m.summary.upgraded,
+		"failed":    m.summary.failed,
+		"skipped":   m.summary.skipped,
+		"reboot":    m.summary.reboot,
+		"dryRun":    m.opts.DryRun,
+		"cancelled": cancelled,
+	}, level)
 	m.layout()
 }
 
@@ -1043,6 +1065,18 @@ func (m *Model) ExitCode() int {
 		return code
 	}
 	return m.exitCode
+}
+
+func (m *Model) QuitReason() string {
+	return m.quitReason
+}
+
+func (m *Model) quit(code int, reason string) tea.Cmd {
+	m.exitCode = code
+	m.exitCode = m.ExitCode()
+	m.quitReason = reason
+	log.Log("ui.quit", log.Fields{"code": m.exitCode, "reason": reason}, log.Info)
+	return tea.Quit
 }
 
 func (m *Model) phaseLabel() string {

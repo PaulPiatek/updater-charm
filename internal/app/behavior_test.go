@@ -1,6 +1,8 @@
 package app
 
 import (
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 
@@ -8,6 +10,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"updater-charm/internal/engine"
+	"updater-charm/internal/log"
 	"updater-charm/internal/state"
 	"updater-charm/internal/types"
 )
@@ -332,6 +335,112 @@ func TestFinishStatesAndAnimationSmoke(t *testing.T) {
 	anim.Update(tickMsg{})
 	if anim.frame != frameBefore+1 {
 		t.Fatalf("tick did not advance frame: %d -> %d", frameBefore, anim.frame)
+	}
+}
+
+func withAppLog(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	t.Setenv("UPDATER_LOG_DIR", dir)
+	t.Setenv("UPDATER_LOG_LEVEL", "info")
+	log.Reset()
+	log.SetMode(log.ModeTUI)
+	log.SetLevel(log.Info)
+	log.Start(log.Fields{"version": "test"})
+	t.Cleanup(log.Reset)
+}
+
+func readAppLog(t *testing.T) []map[string]any {
+	t.Helper()
+	raw, err := os.ReadFile(log.Path())
+	if err != nil {
+		t.Fatalf("read log: %v", err)
+	}
+	entries := make([]map[string]any, 0)
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		if line == "" {
+			continue
+		}
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("line is not JSON: %v\n%s", err, line)
+		}
+		entries = append(entries, entry)
+	}
+	return entries
+}
+
+func findLogEntry(entries []map[string]any, event string) map[string]any {
+	for _, entry := range entries {
+		if entry["event"] == event {
+			return entry
+		}
+	}
+	return nil
+}
+
+func TestLogsUpgradeRunAndQuitEvents(t *testing.T) {
+	withAppLog(t)
+	m := summaryModel(110, 34)
+	pressKey(t, m, "enter")
+
+	entries := readAppLog(t)
+	stage := findLogEntry(entries, "ui.stage")
+	if stage == nil || stage["stage"] != "sources" {
+		t.Fatalf("missing initial ui.stage sources entry: %v", entries)
+	}
+
+	upgrade := findLogEntry(entries, "ui.upgrade")
+	if upgrade == nil {
+		t.Fatal("missing ui.upgrade")
+	}
+	if upgrade["items"] != float64(11) || upgrade["groups"] != float64(5) || upgrade["dryRun"] != false {
+		t.Fatalf("ui.upgrade = %v", upgrade)
+	}
+
+	end := findLogEntry(entries, "ui.upgrade.end")
+	if end == nil {
+		t.Fatal("missing ui.upgrade.end")
+	}
+	if end["ok"] != float64(10) || end["failed"] != float64(1) || end["skipped"] != float64(2) {
+		t.Fatalf("ui.upgrade.end counts = %v", end)
+	}
+	if end["reboot"] != true || end["dryRun"] != false || end["cancelled"] != false || end["level"] != "warn" {
+		t.Fatalf("ui.upgrade.end flags = %v", end)
+	}
+
+	quit := findLogEntry(entries, "ui.quit")
+	if quit == nil || quit["code"] != float64(1) || quit["reason"] != "summary-key" {
+		t.Fatalf("ui.quit = %v", quit)
+	}
+	if m.ExitCode() != 1 || m.QuitReason() != "summary-key" {
+		t.Fatalf("model exit=%d reason=%q", m.ExitCode(), m.QuitReason())
+	}
+}
+
+func TestLogsQuitReasonsForKeys(t *testing.T) {
+	withAppLog(t)
+	m1 := newSized(t, 110, 34)
+	pressKey(t, m1, "q")
+	m2 := newSized(t, 110, 34)
+	pressKey(t, m2, "esc")
+	m3 := newSized(t, 110, 34)
+	pressKey(t, m3, "ctrl+c")
+
+	entries := readAppLog(t)
+	wanted := []string{"q", "escape", "ctrl+c"}
+	got := make([]string, 0, len(wanted))
+	for _, entry := range entries {
+		if entry["event"] != "ui.quit" {
+			continue
+		}
+		if entry["code"] != float64(130) {
+			t.Fatalf("ui.quit code = %v", entry["code"])
+		}
+		got = append(got, entry["reason"].(string))
+	}
+	if strings.Join(got, ",") != strings.Join(wanted, ",") {
+		t.Fatalf("quit reasons = %v, want %v", got, wanted)
 	}
 }
 
