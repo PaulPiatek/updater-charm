@@ -5,7 +5,7 @@
 dist/
 
 # Generated Windows version resource (scripts/build)
-cmd/updater-tui/*.syso
+cmd/updater-charm/*.syso
 
 # Build / test artifacts
 *.exe

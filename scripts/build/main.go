@@ -105,14 +105,14 @@ func main() {
 		fail("write versioninfo.json: %v", err)
 	}
 
-	sysoPath := filepath.Join(root, "cmd", "updater-tui", "resource_windows_amd64.syso")
+	sysoPath := filepath.Join(root, "cmd", "updater-charm", "resource_windows_amd64.syso")
 	fmt.Printf("Building dist/updater-charm.exe (version %s, file version %s)…\n", versionText, windowsVersion)
 	run(root, "go", "tool", "goversioninfo", "-o", sysoPath, infoPath)
 	run(root, "go", "build",
 		"-trimpath",
 		"-ldflags", fmt.Sprintf("-s -w -X updater-charm/internal/version.Version=%s", versionText),
 		"-o", filepath.Join("dist", "updater-charm.exe"),
-		"./cmd/updater-tui",
+		"./cmd/updater-charm",
 	)
 	fmt.Println("✔ dist/updater-charm.exe")
 }

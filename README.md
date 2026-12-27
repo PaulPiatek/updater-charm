@@ -168,7 +168,7 @@ defaults to no), stages to `.new` + rename, and reports PATH presence.
 ### Layout
 
 ```
-cmd/updater-tui/        flags, TTY detection, mode dispatch, log wiring
+cmd/updater-charm/      flags, TTY detection, mode dispatch, log wiring
 internal/app/           Bubble Tea model, screens, theme, help/confirm overlays
 internal/engine/        discover, scan, applyGroup, groupBySource (UI-agnostic)
 internal/source/        registry + npm, winget, store, windowsupdate, custom

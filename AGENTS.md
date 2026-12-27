@@ -9,10 +9,11 @@ Windows executable, the same CLI flags/help/exit codes, the same config paths
 and rule syntax, the same source behaviour and quirks, the same diagnostics log
 contract. The TUI is new and built with the Charm v2 libraries.
 
-Source of parity: `../updater-tui` (`AGENTS.md`, `README.md` and the
-`tests/*.test.ts` suites). When a port decision is ambiguous, the TS test is
-the oracle. Notes on quirks in the old `AGENTS.md` (StoreCLI exit codes,
-Windows Update COM API, console modes) still apply.
+Source of parity: [PaulPiatek/updater-tui](https://github.com/PaulPiatek/updater-tui)
+(`AGENTS.md`, `README.md` and the `tests/*.test.ts` suites). When a port
+decision is ambiguous, the TS test is the oracle. Notes on quirks in the old
+`AGENTS.md` (StoreCLI exit codes, Windows Update COM API, console modes) still
+apply.
 
 ## Workspace rules (user request)
 
@@ -45,7 +46,7 @@ Windows Update COM API, console modes) still apply.
 - `go vet ./...`.
 - `go run ./scripts/build` — builds `dist/updater-charm.exe`; `VERSION` drives
   both `-X updater-charm/internal/version.Version` and the exe `FileVersion`
-  via goversioninfo `.syso` (`cmd/updater-tui/resource_windows_amd64.syso`,
+  via goversioninfo `.syso` (`cmd/updater-charm/resource_windows_amd64.syso`,
   generated, ignored). `scripts/install.ps1` stages to
   `%USERPROFILE%\.local\bin` and supports `--bin-dir`/`--source` for local
   testing.
