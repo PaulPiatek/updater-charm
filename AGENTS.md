@@ -1,19 +1,14 @@
 # AGENTS.md
 
-Guidance for agents working on this Go rewrite of `updater-tui`.
+Guidance for agents working on updater-charm.
 
 ## Goal
 
-Keep the user-facing contract while replacing the old Bun/OpenTUI app: single
-Windows executable, the same CLI flags/help/exit codes, the same config paths
-and rule syntax, the same source behaviour and quirks, the same diagnostics log
-contract. The TUI is new and built with the Charm v2 libraries.
-
-Source of parity: [PaulPiatek/updater-tui](https://github.com/PaulPiatek/updater-tui)
-(`AGENTS.md`, `README.md` and the `tests/*.test.ts` suites). When a port
-decision is ambiguous, the TS test is the oracle. Notes on quirks in the old
-`AGENTS.md` (StoreCLI exit codes, Windows Update COM API, console modes) still
-apply.
+updater-charm is a single Windows executable that upgrades globally installed
+npm packages, winget packages, Microsoft Store apps, pending Windows updates
+and user-defined scripts. It provides a full-screen interactive TUI built with
+the Charm v2 libraries and a headless CLI mode. Its CLI, config format and
+diagnostics log are stable public interfaces.
 
 ## Workspace rules (user request)
 
@@ -69,8 +64,8 @@ apply.
   non-zero + check probe, in-flight watch probe, timeout backstop + final probe,
   spawn-failure-only retries (4×2 s), `NOT_A_PRODUCT` → `store updates --filter
   --apply` + re-list polling, post-success `store installed` version refinement.
-  Env knobs `UPDATER_STORE_*` are used by tests. Preserve `internal/source/store`
-  behaviour exactly.
+  Env knobs `UPDATER_STORE_*` are used by tests. `internal/source/store`
+  implements this pipeline.
 - **Windows Update**: two embedded PowerShell scripts under
   `internal/source/windowsupdate/scripts/`; list JSON lines plus the `__list`
   summary marker; one elevated install batch with one UAC prompt.
@@ -80,7 +75,7 @@ apply.
   It is implemented on `charm.land/log/v2` with the timestamp/message keys
   renamed to `ts`/`event`; keep that backend and keep tests opting in with a
   temp `UPDATER_LOG_DIR` (default off under `testing.Testing()`).
-- **Headless strings and exit codes** must stay identical (`✔`, `✖`,
+- **Headless strings and exit codes** are part of the contract (`✔`, `✖`,
   `(N ignored · M pinned by config)`, `Would upgrade N package(s).`,
   `Done: X upgraded, Y failed.`, 0/1/2/130).
 - **One version source**: `VERSION`; build tool feeds CLI and exe resource.
@@ -97,8 +92,8 @@ apply.
   Lip Gloss v2 layers/compositor draw the Huh confirm dialog and Glamour help
   overlay; gradient helpers and palette-aware colors live in `internal/app`.
   The Go TUI deliberately uses a fixed light/dark **hex** palette (selected from
-  `tea.BackgroundColorMsg`, dark fallback) and hex-blended gradients, not the
-  old updater-tui ANSI-slot-only (`0–15`) contract; `internal/app/theme_test.go`
+  `tea.BackgroundColorMsg`, dark fallback) and hex-blended gradients, not an
+  ANSI-slot-only (`0–15`) palette; `internal/app/theme_test.go`
   guards the palette values, source colors, shimmer and light/dark switching.
   `--demo` uses the sample dataset in `internal/app/demo.go` for previews;
   default mode uses `engine.Discover` + async `engine.Scan`/`ApplyGroup`.

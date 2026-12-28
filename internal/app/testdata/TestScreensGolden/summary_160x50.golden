@@ -17,7 +17,7 @@
 │  NEEDS ATTENTION                                                                                                                                             │
 │    ✖ 7-Zip    exit code 1: No applicable update found                                                                                                        │
 │                                                                                                                                                              │
-│  log  %TEMP%\updater-tui\updater-<timestamp>-<pid>.log                                                                                                       │
+│  log  %TEMP%\updater\updater-<timestamp>-<pid>.log                                                                                                           │
 │                                                                                                                                                              │
 │                                                                                                                                                              │
 │                                                                                                                                                              │

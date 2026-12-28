@@ -25,7 +25,7 @@ Options:
   -y, --yes            Skip the pickers and upgrade everything (TUI when interactive).
       --json           Print upgradable packages as JSON and exit.
       --source <id>    Only use the given source (repeatable).
-      --log <path>     Write the diagnostic log to this file (default folder: %TEMP%\updater-tui).
+      --log <path>     Write the diagnostic log to this file (default folder: %TEMP%\updater).
       --log-level <l>  off | debug | info | warn | error (default: info).
       --no-log         Do not write a log at all.
   -h, --help           Show this help.

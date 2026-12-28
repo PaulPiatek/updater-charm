@@ -215,7 +215,7 @@ func ensureLocked() *logState {
 	} else {
 		base := strings.TrimSpace(os.Getenv("UPDATER_LOG_DIR"))
 		if base == "" {
-			base = filepath.Join(os.TempDir(), "updater-tui")
+			base = filepath.Join(os.TempDir(), "updater")
 		}
 		file = filepath.Join(base, fmt.Sprintf("updater-%s-%d.log", stamp(time.Now()), os.Getpid()))
 	}

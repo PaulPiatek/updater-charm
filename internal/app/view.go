@@ -747,7 +747,7 @@ func (m *Model) doneView(p palette) []string {
 
 	logTarget := log.Path()
 	if logTarget == "" {
-		logTarget = `%TEMP%\updater-tui\updater-<timestamp>-<pid>.log`
+		logTarget = `%TEMP%\updater\updater-<timestamp>-<pid>.log`
 	}
 	logLine := lipgloss.NewStyle().Foreground(p.dim).Render("log  ") +
 		lipgloss.NewStyle().Foreground(p.muted).Render(clipWidth(logTarget, max(10, innerW-5)))

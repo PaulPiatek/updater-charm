@@ -62,7 +62,7 @@ Then, deliberately, with one source at a time and no `--dry-run`:
 5. `--source custom` — a script without a marker falls back to the exit code.
 
 Cancel behaviour: `esc` during the run stops further work and shows the
-cancelled summary (exit 130). Confirm the log in `%TEMP%\updater-tui\` has
+cancelled summary (exit 130). Confirm the log in `%TEMP%\updater\` has
 `session.start`, `ui.stage`, `engine.result`, `session.end`, and that
 `console.mode` warnings only appear when the console actually changed.
 

@@ -17,7 +17,7 @@
 │  NEEDS ATTENTION                                                             │
 │    … +1 more                                                                 │
 │                                                                              │
-│  log  %TEMP%\updater-tui\updater-<timestamp>-<pid>.log                       │
+│  log  %TEMP%\updater\updater-<timestamp>-<pid>.log                           │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
                                                                                 

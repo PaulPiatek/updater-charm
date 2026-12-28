@@ -3,13 +3,12 @@
 A flight-deck full-screen terminal updater built with Go and the Charm stack
 (Bubble Tea v2, Lip Gloss v2, Bubbles v2, Huh, Glamour, Harmonica, Log): pick sources and
 packages, watch live progress and streamed output, then review the summary.
-Same sources, config and job as `updater-tui`, rebuilt as a native Windows
-executable with a richer TUI. It upgrades globally installed npm packages,
+It is a native Windows executable that upgrades globally installed npm packages,
 winget packages, Microsoft Store apps, pending Windows updates and
 user-defined scripts.
 
-It keeps the same CLI contract, config files, diagnostic log format and source
-quirks as `updater-tui`.
+It provides an interactive TUI and a headless CLI mode, with config files and a
+structured JSONL diagnostic log.
 
 ## Requirements
 
@@ -29,7 +28,7 @@ updater-charm [options]
 | `-y, --yes` | Skip pickers and upgrade everything (shows the TUI when interactive; headless without a TTY). |
 | `--json` | Print upgradable items as JSON and exit. |
 | `--source <id>` | Only use this source (repeatable). |
-| `--log <path>` | Write the diagnostic log here (default `%TEMP%\updater-tui`). |
+| `--log <path>` | Write the diagnostic log here (default `%TEMP%\updater`). |
 | `--log-level <l>` | `off | debug | info | warn | error` (default `info`). |
 | `--no-log` | Do not write a log at all. |
 | `-h, --help`, `-v, --version` | Help / version. |
@@ -69,8 +68,8 @@ Upgrade → Summary). Package rows show `current → latest`, `pinned` and
 `not found` badges; locked rows cannot be selected.
 
 The TUI uses a fixed light/dark hex palette (gradients and accents) chosen from
-the terminal background colour, with dark as the fallback. Unlike `updater-tui`,
-the colours are not limited to ANSI palette slots 0–15.
+the terminal background colour, with dark as the fallback, rather than ANSI
+palette slots 0–15.
 
 ## Configuration
 
@@ -143,7 +142,7 @@ failure shows the marker message instead of `exit code N`.
 ## Diagnostics
 
 The diagnostic log is on by default at `info`: one JSONL file per run in
-`%TEMP%\updater-tui\updater-<yyyyMMdd-HHmmss>-<pid>.log`, keeping the newest 10
+`%TEMP%\updater\updater-<yyyyMMdd-HHmmss>-<pid>.log`, keeping the newest 10
 files / 2 MB total. Fields are clipped at 8 KB and lines at 32 KB. Events cover
 `session.start/end`, `config.load`, `discover.*`, `scan.*`, `proc.spawn/
 heartbeat/stall/exit/tail`, `console.mode`, `engine.*`, `store.*`, `wu.*`,
