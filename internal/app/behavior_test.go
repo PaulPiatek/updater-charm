@@ -310,6 +310,24 @@ func TestSummaryTogglesOutput(t *testing.T) {
 	}
 }
 
+func TestSpinnerKeepsTickingWhileDialogOpen(t *testing.T) {
+	m := packagesModel(110, 34)
+	if cmd := m.openConfirm(); cmd == nil {
+		t.Fatal("expected confirm init cmd")
+	}
+	if m.form == nil {
+		t.Fatal("confirm dialog should be open")
+	}
+	before := m.spinner.View()
+	_, cmd := m.Update(m.spinner.Tick())
+	if m.spinner.View() == before {
+		t.Fatalf("spinner did not advance while the dialog was open (%q)", before)
+	}
+	if cmd == nil {
+		t.Fatal("spinner tick must reschedule while the dialog is open")
+	}
+}
+
 func TestFinishStatesAndAnimationSmoke(t *testing.T) {
 	// Failed demo run: static failure summary with exit code 1.
 	failed := summaryModel(110, 34)

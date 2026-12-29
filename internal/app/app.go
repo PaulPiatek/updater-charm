@@ -261,7 +261,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.applyPalette()
 			m.layout()
 		}
-		if _, isTick := msg.(tickMsg); !isTick {
+		switch msg.(type) {
+		case tickMsg, spinner.TickMsg:
+		default:
 			cmd, _ := m.updateForm(msg)
 			return m, cmd
 		}
