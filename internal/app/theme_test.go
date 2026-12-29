@@ -24,22 +24,22 @@ func TestPaletteLightDarkValues(t *testing.T) {
 		get   func(p palette) color.Color
 	}
 	slots := []slot{
-		{"accent", "#A090FF", "#5B3FE6", func(p palette) color.Color { return p.accent }},
-		{"accent2", "#FF7BDD", "#C026A0", func(p palette) color.Color { return p.accent2 }},
-		{"accent3", "#4FE8DE", "#0B8F8A", func(p palette) color.Color { return p.accent3 }},
-		{"ok", "#5FE391", "#188A4A", func(p palette) color.Color { return p.ok }},
-		{"warn", "#FFC06B", "#A86500", func(p palette) color.Color { return p.warn }},
-		{"fail", "#FF7A88", "#C42B3E", func(p palette) color.Color { return p.fail }},
-		{"text", "#ECEEF8", "#24263A", func(p palette) color.Color { return p.text }},
-		{"muted", "#9AA2BC", "#5F6478", func(p palette) color.Color { return p.muted }},
-		{"dim", "#5D647C", "#9BA0B4", func(p palette) color.Color { return p.dim }},
-		{"cursorBg", "#2E2758", "#E9E3FF", func(p palette) color.Color { return p.cursorBg }},
-		{"cursorText", "#F5F1FF", "#1C1434", func(p palette) color.Color { return p.cursorText }},
-		{"surface", "#1F1C31", "#EFEDF9", func(p palette) color.Color { return p.surface }},
-		{"chipBg", "#2A2545", "#E4DFF7", func(p palette) color.Color { return p.chipBg }},
-		{"chipText", "#CFC6F5", "#3F3568", func(p palette) color.Color { return p.chipText }},
-		{"keyBg", "#3A3166", "#DCD5F7", func(p palette) color.Color { return p.keyBg }},
-		{"keyText", "#EAE4FF", "#3C2F7A", func(p palette) color.Color { return p.keyText }},
+		{"accent", "#00F5FF", "#007C8A", func(p palette) color.Color { return p.accent }},
+		{"accent2", "#FF2A9D", "#C0186F", func(p palette) color.Color { return p.accent2 }},
+		{"accent3", "#FCEE0A", "#7A6B00", func(p palette) color.Color { return p.accent3 }},
+		{"ok", "#53FFC0", "#0A7F5B", func(p palette) color.Color { return p.ok }},
+		{"warn", "#FCEE0A", "#7A6B00", func(p palette) color.Color { return p.warn }},
+		{"fail", "#FF4F6D", "#C42646", func(p palette) color.Color { return p.fail }},
+		{"text", "#E8F7FF", "#101827", func(p palette) color.Color { return p.text }},
+		{"muted", "#9BB8CC", "#4E6478", func(p palette) color.Color { return p.muted }},
+		{"dim", "#66849A", "#8C9DAC", func(p palette) color.Color { return p.dim }},
+		{"cursorBg", "#35305C", "#D8F3FA", func(p palette) color.Color { return p.cursorBg }},
+		{"cursorText", "#E8F7FF", "#061018", func(p palette) color.Color { return p.cursorText }},
+		{"surface", "#111225", "#EAF4F9", func(p palette) color.Color { return p.surface }},
+		{"chipBg", "#211C3D", "#E0F1F8", func(p palette) color.Color { return p.chipBg }},
+		{"chipText", "#E8F7FF", "#14384A", func(p palette) color.Color { return p.chipText }},
+		{"keyBg", "#3A2D66", "#D6E8F2", func(p palette) color.Color { return p.keyBg }},
+		{"keyText", "#E8F7FF", "#0E2A3A", func(p palette) color.Color { return p.keyText }},
 	}
 	dark := newPalette(true)
 	light := newPalette(false)

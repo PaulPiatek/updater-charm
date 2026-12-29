@@ -36,24 +36,24 @@ func newPalette(dark bool) palette {
 	ld := lipgloss.LightDark(dark)
 	return palette{
 		dark:    dark,
-		accent:  ld(lipgloss.Color("#5B3FE6"), lipgloss.Color("#A090FF")),
-		accent2: ld(lipgloss.Color("#C026A0"), lipgloss.Color("#FF7BDD")),
-		accent3: ld(lipgloss.Color("#0B8F8A"), lipgloss.Color("#4FE8DE")),
-		ok:      ld(lipgloss.Color("#188A4A"), lipgloss.Color("#5FE391")),
-		warn:    ld(lipgloss.Color("#A86500"), lipgloss.Color("#FFC06B")),
-		fail:    ld(lipgloss.Color("#C42B3E"), lipgloss.Color("#FF7A88")),
+		accent:  ld(lipgloss.Color("#007C8A"), lipgloss.Color("#00F5FF")),
+		accent2: ld(lipgloss.Color("#C0186F"), lipgloss.Color("#FF2A9D")),
+		accent3: ld(lipgloss.Color("#7A6B00"), lipgloss.Color("#FCEE0A")),
+		ok:      ld(lipgloss.Color("#0A7F5B"), lipgloss.Color("#53FFC0")),
+		warn:    ld(lipgloss.Color("#7A6B00"), lipgloss.Color("#FCEE0A")),
+		fail:    ld(lipgloss.Color("#C42646"), lipgloss.Color("#FF4F6D")),
 
-		text:  ld(lipgloss.Color("#24263A"), lipgloss.Color("#ECEEF8")),
-		muted: ld(lipgloss.Color("#5F6478"), lipgloss.Color("#9AA2BC")),
-		dim:   ld(lipgloss.Color("#9BA0B4"), lipgloss.Color("#5D647C")),
+		text:  ld(lipgloss.Color("#101827"), lipgloss.Color("#E8F7FF")),
+		muted: ld(lipgloss.Color("#4E6478"), lipgloss.Color("#9BB8CC")),
+		dim:   ld(lipgloss.Color("#8C9DAC"), lipgloss.Color("#66849A")),
 
-		cursorBg:   ld(lipgloss.Color("#E9E3FF"), lipgloss.Color("#2E2758")),
-		cursorText: ld(lipgloss.Color("#1C1434"), lipgloss.Color("#F5F1FF")),
-		surface:    ld(lipgloss.Color("#EFEDF9"), lipgloss.Color("#1F1C31")),
-		chipBg:     ld(lipgloss.Color("#E4DFF7"), lipgloss.Color("#2A2545")),
-		chipText:   ld(lipgloss.Color("#3F3568"), lipgloss.Color("#CFC6F5")),
-		keyBg:      ld(lipgloss.Color("#DCD5F7"), lipgloss.Color("#3A3166")),
-		keyText:    ld(lipgloss.Color("#3C2F7A"), lipgloss.Color("#EAE4FF")),
+		cursorBg:   ld(lipgloss.Color("#D8F3FA"), lipgloss.Color("#35305C")),
+		cursorText: ld(lipgloss.Color("#061018"), lipgloss.Color("#E8F7FF")),
+		surface:    ld(lipgloss.Color("#EAF4F9"), lipgloss.Color("#111225")),
+		chipBg:     ld(lipgloss.Color("#E0F1F8"), lipgloss.Color("#211C3D")),
+		chipText:   ld(lipgloss.Color("#14384A"), lipgloss.Color("#E8F7FF")),
+		keyBg:      ld(lipgloss.Color("#D6E8F2"), lipgloss.Color("#3A2D66")),
+		keyText:    ld(lipgloss.Color("#0E2A3A"), lipgloss.Color("#E8F7FF")),
 	}
 }
 
