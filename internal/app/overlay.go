@@ -15,7 +15,7 @@ const helpMarkdown = "# Keys & flow\n\n" +
 	"**Sources**  `↑↓` move · `space` toggle · `a` all/none · `enter` scan\n\n" +
 	"**Packages**  `↑↓` move · `space` toggle · `a` all/none · `/` filter · `enter` upgrade · `esc` back\n\n" +
 	"**Upgrade**  `esc` cancels the run\n\n" +
-	"**Summary**  `c` copies the report · `enter` / `q` exits\n\n" +
+	"**Summary**  `o` toggles the upgrade output · `c` copies the report · `enter` / `q` exits\n\n" +
 	"`?` closes this help · `q` quits the app\n"
 
 func (p palette) huhTheme() huh.Theme {

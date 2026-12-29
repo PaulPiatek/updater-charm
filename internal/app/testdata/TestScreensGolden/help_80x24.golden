@@ -1,20 +1,20 @@
 ◆ updater  v0.4.0-dev                                                 ● SOURCES 
 ────────────────────────────────────────────────────────────────────────────────
- ● Sources ━━ ○ Packages ━━ ○ Upgrade ━━ ○ Summary                              
-         ╭────────────────────────────────────────────────────────────╮         
+ ● Source╭────────────────────────────────────────────────────────────╮         
+         │                                                            │         
 ╭────────│                                                            │────────╮
-│        │                                                            │        │
-│  Choose│     Keys & flow                                            │ected   │
-│  Pick w│                                                            │        │
-│        │    Sources   ↑↓  move ·  space  toggle ·  a  all/none ·    │        │
-│  ▌ ✓ ● │     enter  scan                                            │grades  │
-│    ✓ ● │                                                            │grades  │
+│        │     Keys & flow                                            │        │
+│  Choose│                                                            │ected   │
+│  Pick w│    Sources   ↑↓  move ·  space  toggle ·  a  all/none ·    │        │
+│        │     enter  scan                                            │        │
+│  ▌ ✓ ● │                                                            │grades  │
 │    ✓ ● │    Packages   ↑↓  move ·  space  toggle ·  a  all/none ·   │grades  │
 │    ✓ ● │     /  filter ·  enter  upgrade ·  esc  back               │grades  │
 │    ✓ ● │                                                            │grades  │
-│        │    Upgrade   esc  cancels the run                          │        │
+│    ✓ ● │    Upgrade   esc  cancels the run                          │grades  │
 │        │                                                            │        │
-│        │    Summary   c  copies the report ·  enter  /  q  exits    │        │
+│        │    Summary   o  toggles the upgrade output ·  c  copies    │        │
+│        │    the report ·  enter  /  q  exits                        │        │
 │        │                                                            │        │
 │        │     ?  closes this help ·  q  quits the app                │        │
 │        │                                                            │        │

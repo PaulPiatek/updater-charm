@@ -150,6 +150,7 @@ type Model struct {
 	spinner        spinner.Model
 	viewport       viewport.Model
 	output         []logLine
+	doneOutput     bool
 
 	results    []types.UpgradeResult
 	summary    summaryInfo
@@ -315,7 +316,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, tea.Batch(cmd, waitEvent(m.events))
 	}
 
-	if m.phase == phaseRunning {
+	if m.phase == phaseRunning || (m.phase == phaseDone && m.doneOutput) {
 		var cmd tea.Cmd
 		m.viewport, cmd = m.viewport.Update(msg)
 		return m, cmd
@@ -386,9 +387,14 @@ func (m *Model) layout() {
 	if m.height <= 0 {
 		m.height = 34
 	}
-	_, _, outW, outH, _ := m.runningDims()
-	m.viewport.SetWidth(max(1, outW))
-	m.viewport.SetHeight(max(1, outH))
+	if m.phase == phaseDone {
+		m.viewport.SetWidth(max(1, m.innerWidth()))
+		m.viewport.SetHeight(max(1, m.innerHeight()-2))
+	} else {
+		_, _, outW, outH, _ := m.runningDims()
+		m.viewport.SetWidth(max(1, outW))
+		m.viewport.SetHeight(max(1, outH))
+	}
 	m.progress.SetWidth(max(1, m.innerWidth()))
 	m.filterInput.SetWidth(max(12, m.innerWidth()-34))
 }
@@ -450,7 +456,29 @@ func (m *Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if m.phase == phaseDone {
+		if m.doneOutput {
+			switch k {
+			case "o", "tab", "esc":
+				m.doneOutput = false
+				return m, nil
+			case "enter", "q":
+				_, code := m.summaryText()
+				return m, m.quit(code, "summary-key")
+			case "ctrl+c":
+				_, code := m.summaryText()
+				return m, m.quit(code, "ctrl+c")
+			case "c":
+				return m, m.copyOutput()
+			default:
+				var cmd tea.Cmd
+				m.viewport, cmd = m.viewport.Update(msg)
+				return m, cmd
+			}
+		}
 		switch k {
+		case "o", "tab":
+			m.doneOutput = true
+			return m, nil
 		case "enter", "esc", "q":
 			_, code := m.summaryText()
 			return m, m.quit(code, "summary-key")
@@ -721,6 +749,7 @@ func (m *Model) startRun() {
 	}
 	m.results = nil
 	m.output = nil
+	m.doneOutput = false
 	m.runRows = m.runRows[:0]
 	m.clearFilter()
 	selectedItems := make([]types.UpgradeItem, 0, len(ids))

@@ -29,6 +29,8 @@ func pressKey(t *testing.T, m *Model, key string) tea.Cmd {
 		msg = tea.KeyPressMsg{Code: tea.KeyUp}
 	case "down":
 		msg = tea.KeyPressMsg{Code: tea.KeyDown}
+	case "tab":
+		msg = tea.KeyPressMsg{Code: tea.KeyTab}
 	case "ctrl+c":
 		msg = tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl}
 	default:
@@ -262,6 +264,49 @@ func TestCopyAndExitKeysOnSummary(t *testing.T) {
 	}
 	if m2.ExitCode() != 130 {
 		t.Fatalf("q exit code = %d", m2.ExitCode())
+	}
+}
+
+func TestSummaryTogglesOutput(t *testing.T) {
+	m := summaryModel(110, 34)
+	if m.phase != phaseDone {
+		t.Fatalf("phase = %v, want done", m.phase)
+	}
+	summary := ansi.Strip(renderContent(m))
+	if !strings.Contains(summary, "Finished with issues") {
+		t.Fatalf("summary missing headline:\n%s", summary)
+	}
+	if !strings.Contains(summary, "o  output") {
+		t.Fatalf("summary footer missing output hint:\n%s", summary)
+	}
+
+	pressKey(t, m, "o")
+	if !m.doneOutput {
+		t.Fatal("o should show the output view")
+	}
+	output := ansi.Strip(renderContent(m))
+	if !strings.Contains(output, "Upgrade output") {
+		t.Fatalf("output view missing heading:\n%s", output)
+	}
+	if !strings.Contains(output, "$ ") || !strings.Contains(output, "successfully installed") {
+		t.Fatalf("output view missing captured command:\n%s", output)
+	}
+	if strings.Contains(output, "Finished with issues") {
+		t.Fatalf("output view still shows summary:\n%s", output)
+	}
+
+	pressKey(t, m, "tab")
+	if m.doneOutput {
+		t.Fatal("tab should toggle back to the summary")
+	}
+	if got := ansi.Strip(renderContent(m)); !strings.Contains(got, "Finished with issues") {
+		t.Fatalf("summary did not return after toggle:\n%s", got)
+	}
+
+	pressKey(t, m, "tab")
+	pressKey(t, m, "esc")
+	if m.doneOutput || m.phase != phaseDone {
+		t.Fatalf("esc should return from output to summary: output=%v phase=%v", m.doneOutput, m.phase)
 	}
 }
 

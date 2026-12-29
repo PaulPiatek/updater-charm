@@ -60,8 +60,9 @@ Done: X upgraded, Y failed.
 
 `↑/↓` or `j/k` move · `space` toggle · `a` all/none · `/` filter (packages) ·
 `enter` scan / upgrade (a Huh confirm dialog opens before running) · `esc` back /
-cancel · `?` help overlay · `q` quit. On the summary, `c` copies the report
-(OSC 52) with a short `✓ copied` badge, and `enter`/`q` exits.
+cancel · `?` help overlay · `q` quit. On the summary, `o`
+(or `tab`) toggles back to the run output, `c` copies the report (OSC 52) with
+a short `✓ copied` badge, and `esc`/`enter`/`q` exits.
 
 The header carries the phase and a 4-step indicator (Sources → Packages →
 Upgrade → Summary). Package rows show `current → latest`, `pinned` and

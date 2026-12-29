@@ -26,12 +26,12 @@
 │                                         │                                                                          │                                         │
 │                                         │    Upgrade   esc  cancels the run                                        │                                         │
 │                                         │                                                                          │                                         │
-│                                         │    Summary   c  copies the report ·  enter  /  q  exits                  │                                         │
+│                                         │    Summary   o  toggles the upgrade output ·  c  copies the report ·     │                                         │
+│                                         │     enter  /  q  exits                                                   │                                         │
 │                                         │                                                                          │                                         │
 │                                         │     ?  closes this help ·  q  quits the app                              │                                         │
 │                                         │                                                                          │                                         │
 │                                         ╰──────────────────────────────────────────────────────────────────────────╯                                         │
-│                                                                                                                                                              │
 │                                                                                                                                                              │
 │                                                                                                                                                              │
 │                                                                                                                                                              │

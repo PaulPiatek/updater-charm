@@ -139,7 +139,11 @@ func (m *Model) cardView(p palette) string {
 	case phaseRunning:
 		lines = m.runningView(p)
 	case phaseDone:
-		lines = m.doneView(p)
+		if m.doneOutput {
+			lines = m.doneOutputView(p)
+		} else {
+			lines = m.doneView(p)
+		}
 	}
 	body := strings.Join(fitLines(lines, m.innerWidth(), m.innerHeight()), "\n")
 	return style.Render(body)
@@ -191,7 +195,11 @@ func (m *Model) hints() []hintItem {
 	case phaseRunning:
 		hints = []hintItem{{"esc", "cancel"}, {"q", "quit"}}
 	default:
-		hints = []hintItem{{"c", "copy report"}, {"enter / q", "exit"}}
+		if m.doneOutput {
+			hints = []hintItem{{"↑↓", "scroll"}, {"esc", "summary"}, {"c", "copy report"}, {"enter / q", "exit"}}
+		} else {
+			hints = []hintItem{{"o", "output"}, {"c", "copy report"}, {"enter / q", "exit"}}
+		}
 	}
 	if m.width >= 100 {
 		hints = append(hints[:len(hints)-1], append([]hintItem{{"?", "help"}}, hints[len(hints)-1:]...)...)
@@ -679,6 +687,30 @@ func (m *Model) syncViewport() {
 	}
 	m.viewport.SetContent(strings.Join(lines, "\n"))
 	m.viewport.GotoBottom()
+}
+
+func (m *Model) doneOutputView(p palette) []string {
+	innerW := m.innerWidth()
+	innerH := m.innerHeight()
+	phase := float64(m.frame) * 0.045
+
+	heading := "Upgrade output"
+	if m.opts.DryRun {
+		heading = "Dry run output"
+	}
+	title := p.gradient(heading, phase)
+	count := pill(plural(len(m.output), "line"), p.chipText, p.chipBg)
+	lines := make([]string, 0, innerH)
+	lines = append(lines, renderSplit(single(title), single(count), innerW, plainStyle, 2))
+	lines = append(lines, "")
+	if len(m.output) == 0 {
+		blank := fitLines(nil, innerW, max(1, innerH-2))
+		blank[0] = lipgloss.NewStyle().Foreground(p.muted).Render("No output was captured.")
+		lines = append(lines, blank...)
+		return lines
+	}
+	lines = append(lines, m.outputLines(innerW, max(0, innerH-2))...)
+	return lines
 }
 
 func (m *Model) doneView(p palette) []string {
