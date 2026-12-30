@@ -75,7 +75,7 @@ func (m *Model) View() tea.View {
 }
 
 func (m *Model) headerView(p palette) string {
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 	logo := p.gradient("◆ updater", phase)
 	verText := m.opts.Version
 	if verText == "" {
@@ -100,7 +100,7 @@ func (m *Model) headerView(p palette) string {
 func (m *Model) stepperView(p palette) string {
 	steps := []string{"Sources", "Packages", "Upgrade", "Summary"}
 	current := m.phaseIndex()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 	parts := make([]string, 0, len(steps)*2)
 	for i, name := range steps {
 		if i > 0 {
@@ -226,7 +226,7 @@ func (m *Model) sourceByID(id string) sourceInfo {
 func (m *Model) sourcesView(p palette) []string {
 	innerW := m.innerWidth()
 	innerH := m.innerHeight()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 
 	if !m.opts.Demo && m.engine == nil {
 		lines := make([]string, 0, innerH)
@@ -313,7 +313,7 @@ func (m *Model) sourceRow(p palette, src sourceInfo, index int) string {
 
 func (m *Model) scanView(p palette) []string {
 	innerW := m.innerWidth()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 
 	lines := make([]string, 0, m.innerHeight())
 	title := p.gradient("Scanning sources", phase)
@@ -358,7 +358,7 @@ func (m *Model) scanView(p palette) []string {
 func (m *Model) packagesView(p palette) []string {
 	innerW := m.innerWidth()
 	innerH := m.innerHeight()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 
 	selected := 0
 	for _, on := range m.flow.SelectedItems {
@@ -558,7 +558,7 @@ func versionSegs(p palette, item types.UpgradeItem) []seg {
 
 func (m *Model) runningView(p palette) []string {
 	innerW := m.innerWidth()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 
 	total := len(m.runRows)
 	done := 0
@@ -692,7 +692,7 @@ func (m *Model) syncViewport() {
 func (m *Model) doneOutputView(p palette) []string {
 	innerW := m.innerWidth()
 	innerH := m.innerHeight()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 
 	heading := "Upgrade output"
 	if m.opts.DryRun {
@@ -716,7 +716,7 @@ func (m *Model) doneOutputView(p palette) []string {
 func (m *Model) doneView(p palette) []string {
 	innerW := m.innerWidth()
 	innerH := m.innerHeight()
-	phase := float64(m.frame) * 0.045
+	phase := m.animPhase()
 	s := m.summary
 
 	headline := "All set"

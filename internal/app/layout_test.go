@@ -147,7 +147,7 @@ func TestDumpPreview(t *testing.T) {
 
 	m.flow.SourceCursor = 1
 	m.startScan()
-	for i := 0; i < 20 && m.phase == phaseScanning; i++ {
+	for i := 0; i < 100 && m.phase == phaseScanning; i++ {
 		m.frame++
 		m.advanceScan()
 	}

@@ -87,6 +87,15 @@ type summaryInfo struct {
 	failures  []types.UpgradeResult
 }
 
+const (
+	animFPS            = 60
+	animPhasePerSecond = 0.5625
+	animPhaseStep      = animPhasePerSecond / animFPS
+	scanFrames         = animFPS / 6
+	spinnerFPS         = 20
+	toastFrameCount    = animFPS * 8 / 5
+)
+
 type tickMsg time.Time
 
 type discoveredMsg struct {
@@ -181,19 +190,21 @@ type Model struct {
 }
 
 func New(opts Options) *Model {
+	spin := spinner.MiniDot
+	spin.FPS = time.Second / spinnerFPS
 	m := &Model{
 		opts:           opts,
 		width:          110,
 		height:         34,
 		dark:           true,
 		keys:           defaultKeyMap(),
-		spinner:        spinner.New(spinner.WithSpinner(spinner.MiniDot)),
+		spinner:        spinner.New(spinner.WithSpinner(spin)),
 		viewport:       viewport.New(viewport.WithWidth(60), viewport.WithHeight(12)),
 		filterInput:    textinput.New(),
 		events:         make(chan tea.Msg, 128),
 		progressShown:  0,
-		progressSpring: harmonica.NewSpring(harmonica.FPS(12), 18.0, 1.0),
-		cursorSpring:   harmonica.NewSpring(harmonica.FPS(12), 14.0, 1.0),
+		progressSpring: harmonica.NewSpring(harmonica.FPS(animFPS), 18.0, 1.0),
+		cursorSpring:   harmonica.NewSpring(harmonica.FPS(animFPS), 14.0, 1.0),
 	}
 	m.viewport.FillHeight = true
 	m.filterInput.Prompt = ""
@@ -245,9 +256,13 @@ func (m *Model) discoverCmd() tea.Cmd {
 }
 
 func tick() tea.Cmd {
-	return tea.Tick(80*time.Millisecond, func(t time.Time) tea.Msg {
+	return tea.Tick(time.Second/animFPS, func(t time.Time) tea.Msg {
 		return tickMsg(t)
 	})
+}
+
+func (m *Model) animPhase() float64 {
+	return float64(m.frame) * animPhaseStep
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -713,7 +728,7 @@ func (m *Model) startScan() {
 
 func (m *Model) advanceScan() tea.Cmd {
 	m.scanTick++
-	if m.scanTick < 2 {
+	if m.scanTick < scanFrames {
 		return nil
 	}
 	m.scanTick = 0
@@ -1094,7 +1109,7 @@ func (m *Model) handleResult(result types.UpgradeResult) {
 func (m *Model) copyOutput() tea.Cmd {
 	report := m.copyReport()
 	m.toastText = "copied"
-	m.toastFrames = 20
+	m.toastFrames = toastFrameCount
 	log.Log("ui.clipboard", log.Fields{"chars": len([]rune(report))}, log.Info)
 	return tea.SetClipboard(report)
 }

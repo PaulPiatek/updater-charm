@@ -231,11 +231,11 @@ func TestCopyAndExitKeysOnSummary(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("c should return a clipboard command")
 	}
-	if m.toastText != "copied" || m.toastFrames != 20 {
+	if m.toastText != "copied" || m.toastFrames != toastFrameCount {
 		t.Fatalf("toast = %q frames=%d", m.toastText, m.toastFrames)
 	}
 
-	for i := 0; i < 20; i++ {
+	for i := 0; i < toastFrameCount; i++ {
 		m.Update(tickMsg{})
 	}
 	if m.toastText != "" || m.toastFrames != 0 {
