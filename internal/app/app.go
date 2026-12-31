@@ -94,6 +94,7 @@ const (
 	scanFrames         = animFPS / 6
 	spinnerFPS         = 20
 	toastFrameCount    = animFPS * 8 / 5
+	finishHoldFrames   = animFPS * 3 / 10
 )
 
 type tickMsg time.Time
@@ -154,9 +155,12 @@ type Model struct {
 	progressVel    float64
 	cursorGlow     float64
 	cursorVel      float64
-	progressSpring harmonica.Spring
-	cursorSpring   harmonica.Spring
-	spinner        spinner.Model
+	progressSpring  harmonica.Spring
+	cursorSpring    harmonica.Spring
+	finishPending   bool
+	finishCancelled bool
+	finishHold      int
+	spinner         spinner.Model
 	viewport       viewport.Model
 	output         []logLine
 	doneOutput     bool
@@ -377,6 +381,13 @@ func (m *Model) animate() {
 	} else {
 		m.cursorGlow = glow
 		m.cursorVel = glowVel
+	}
+	if m.finishPending && m.progressShown == m.progressTarget {
+		if m.finishHold > 0 {
+			m.finishHold--
+		} else {
+			m.completeFinish()
+		}
 	}
 }
 
@@ -779,6 +790,9 @@ func (m *Model) startRun() {
 	m.runStep = 0
 	m.progressShown = 0
 	m.progressTarget = 0
+	m.finishPending = false
+	m.finishCancelled = false
+	m.finishHold = 0
 	m.runCancelled = false
 	m.phase = phaseRunning
 	log.Log("ui.stage", log.Fields{"stage": string(state.StageApplying), "items": len(m.runRows), "dryRun": m.opts.DryRun}, log.Info)
@@ -879,7 +893,7 @@ func (m *Model) advanceRun() tea.Cmd {
 		m.activateRow(m.runIndex)
 		return nil
 	}
-	m.finishRun(false)
+	m.beginFinish(false)
 	return nil
 }
 
@@ -892,6 +906,10 @@ func transcriptTexts(lines []logLine) []string {
 }
 
 func (m *Model) cancelRun() {
+	if m.finishPending {
+		m.completeFinish()
+		return
+	}
 	if m.opts.Demo {
 		m.finishRun(true)
 		return
@@ -902,6 +920,25 @@ func (m *Model) cancelRun() {
 		m.syncViewport()
 		m.runCancel()
 	}
+}
+
+func (m *Model) beginFinish(cancelled bool) {
+	if cancelled {
+		m.finishRun(true)
+		return
+	}
+	m.finishPending = true
+	m.finishCancelled = false
+	m.finishHold = finishHoldFrames
+	m.progressTarget = 1
+}
+
+func (m *Model) completeFinish() {
+	cancelled := m.finishCancelled
+	m.finishPending = false
+	m.finishCancelled = false
+	m.finishHold = 0
+	m.finishRun(cancelled)
 }
 
 func (m *Model) finishRun(cancelled bool) {
@@ -1048,7 +1085,7 @@ func (m *Model) handleEvent(msg tea.Msg) tea.Cmd {
 	case applyFinishedMsg:
 		cancelled := event.cancelled || m.runCancelled
 		m.runCancel = nil
-		m.finishRun(cancelled)
+		m.beginFinish(cancelled)
 	}
 	return nil
 }

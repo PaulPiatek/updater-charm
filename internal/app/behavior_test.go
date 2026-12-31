@@ -401,6 +401,57 @@ func TestFinishStatesAndAnimationSmoke(t *testing.T) {
 	}
 }
 
+func TestFinalResultHoldsRunningViewAtFullProgress(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	for _, row := range m.runRows {
+		m.handleEvent(resultMsg{result: types.UpgradeResult{Item: row.item, OK: true, Command: "cmd"}})
+	}
+	m.handleEvent(applyFinishedMsg{})
+	if m.phase != phaseRunning || !m.finishPending || m.progressTarget != 1 {
+		t.Fatalf("after applyFinished: phase=%v pending=%v target=%v", m.phase, m.finishPending, m.progressTarget)
+	}
+	sawFull := false
+	for i := 0; i < 300 && m.phase == phaseRunning; i++ {
+		m.Update(tickMsg{})
+		if m.phase == phaseRunning && m.progressShown == 1 {
+			screen := ansi.Strip(renderContent(m))
+			if strings.Contains(screen, "100%") {
+				sawFull = true
+			}
+		}
+	}
+	if !sawFull {
+		t.Fatal("running view never rendered at 100%")
+	}
+	if m.phase != phaseDone || m.summary.upgraded != len(m.runRows) {
+		t.Fatalf("phase=%v summary=%+v", m.phase, m.summary)
+	}
+}
+
+func TestCancelledApplyFinishesImmediately(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	m.handleEvent(resultMsg{result: types.UpgradeResult{Item: m.runRows[0].item, OK: true}})
+	m.handleEvent(applyFinishedMsg{cancelled: true})
+	if m.phase != phaseDone || !m.summary.cancelled {
+		t.Fatalf("phase=%v summary=%+v", m.phase, m.summary)
+	}
+	if _, code := m.summaryText(); code != 130 {
+		t.Fatalf("cancelled exit code = %d", code)
+	}
+}
+
+func TestEscapeSkipsFinishHold(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	m.beginFinish(false)
+	pressKey(t, m, "esc")
+	if m.phase != phaseDone || m.finishPending {
+		t.Fatalf("esc should reveal summary immediately: phase=%v pending=%v", m.phase, m.finishPending)
+	}
+}
+
 func withAppLog(t *testing.T) {
 	t.Helper()
 	dir := t.TempDir()
