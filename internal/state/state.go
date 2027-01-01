@@ -1,6 +1,7 @@
 package state
 
 import (
+	"maps"
 	"slices"
 
 	"updater-charm/internal/types"
@@ -261,8 +262,6 @@ func AllSelectedSourcesAvailable(state FlowState) int {
 
 func cloneSet(in map[string]bool) map[string]bool {
 	out := make(map[string]bool, len(in))
-	for key, value := range in {
-		out[key] = value
-	}
+	maps.Copy(out, in)
 	return out
 }

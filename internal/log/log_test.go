@@ -190,7 +190,7 @@ func TestEnvLevelOff(t *testing.T) {
 
 func TestPrunesOldLogs(t *testing.T) {
 	dir := setupLog(t, "info")
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		name := filepath.Join(dir, "updater-20250101-0000"+string(rune('0'+i%10))+"-"+string(rune('a'+i))+".log")
 		if err := os.WriteFile(name, []byte("old\n"), 0o644); err != nil {
 			t.Fatal(err)
@@ -218,7 +218,7 @@ func TestPrunesOldLogs(t *testing.T) {
 
 func TestSetFileSkipsPrune(t *testing.T) {
 	dir := setupLog(t, "info")
-	for i := 0; i < 12; i++ {
+	for i := range 12 {
 		name := filepath.Join(dir, "updater-old-"+string(rune('a'+i))+".log")
 		if err := os.WriteFile(name, []byte("old\n"), 0o644); err != nil {
 			t.Fatal(err)

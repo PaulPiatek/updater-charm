@@ -156,7 +156,7 @@ func TestDumpPreview(t *testing.T) {
 
 	m.flow.ItemCursor = 0
 	m.startRun()
-	for i := 0; i < 9; i++ {
+	for range 9 {
 		m.frame++
 		m.advanceRun()
 		m.animate()

@@ -32,7 +32,7 @@ func packagesModel(width, height int) *Model {
 func runningModel(width, height int) *Model {
 	m := packagesModel(width, height)
 	m.startRun()
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		m.frame++
 		m.advanceRun()
 		m.animate()

@@ -21,40 +21,60 @@ try {
 
     if (-not $Target) {
         if ([Console]::IsInputRedirected) {
-            [Console]::Error.WriteLine('No target given. Use: test | build | vet | all')
+            [Console]::Error.WriteLine('No target given. Use: vet | fix | test | build | install | all')
             exit 2
         }
         Write-Host 'Select target:'
-        Write-Host '  1) test   go test ./...'
-        Write-Host '  2) build  go run ./scripts/build'
-        Write-Host '  3) vet    go vet ./...'
-        Write-Host '  4) all    test, vet, build'
-        $Target = Read-Host 'Target [1-4 or test/build/vet/all]'
+        Write-Host '  1) vet      go vet ./...'
+        Write-Host '  2) fix      go fix ./... then go fmt ./...'
+        Write-Host '  3) test     go test ./...'
+        Write-Host '  4) build    go run ./scripts/build'
+        Write-Host '  5) install  scripts/install.ps1 (pass --yes to skip the prompt)'
+        Write-Host '  6) all      vet, fix, test, build, install'
+        $Target = Read-Host 'Target [1-6 or vet/fix/test/build/install/all]'
     }
 
     switch ($Target.Trim().ToLowerInvariant()) {
-        { $_ -in 'test', '1' } {
-            go test ./...
-            exit $LASTEXITCODE
-        }
-        { $_ -in 'build', '2' } {
-            go run ./scripts/build @RemainingArgs
-            exit $LASTEXITCODE
-        }
-        { $_ -in 'vet', '3' } {
+        { $_ -in 'vet', '1' } {
             go vet ./...
             exit $LASTEXITCODE
         }
-        { $_ -in 'all', '4' } {
-            go test ./...
+        { $_ -in 'fix', 'fmt', '2' } {
+            go fix ./...
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go fmt ./...
+            exit $LASTEXITCODE
+        }
+        { $_ -in 'test', '3' } {
+            go test ./...
+            exit $LASTEXITCODE
+        }
+        { $_ -in 'build', '4' } {
+            go run ./scripts/build @RemainingArgs
+            exit $LASTEXITCODE
+        }
+        { $_ -in 'install', '5' } {
+            $LASTEXITCODE = 0
+            & (Join-Path $root 'scripts\install.ps1') @RemainingArgs
+            exit $LASTEXITCODE
+        }
+        { $_ -in 'all', '6' } {
             go vet ./...
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            go run ./scripts/build @RemainingArgs
+            go fix ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go fmt ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go test ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go run ./scripts/build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $LASTEXITCODE = 0
+            & (Join-Path $root 'scripts\install.ps1') @RemainingArgs
             exit $LASTEXITCODE
         }
         default {
-            [Console]::Error.WriteLine("Unknown target: $Target (use test | build | vet | all)")
+            [Console]::Error.WriteLine("Unknown target: $Target (use vet | fix | test | build | install | all)")
             exit 2
         }
     }

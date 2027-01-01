@@ -138,7 +138,7 @@ func toNumber(value any) float64 {
 
 func decodeJSONRecords(text string) []map[string]any {
 	records := make([]map[string]any, 0)
-	for _, rawLine := range strings.Split(text, "\n") {
+	for rawLine := range strings.SplitSeq(text, "\n") {
 		line := strings.TrimSpace(strings.TrimSuffix(rawLine, "\r"))
 		if line == "" {
 			continue
@@ -178,7 +178,7 @@ func ParseWindowsUpdates(stdout string) []types.UpgradeItem {
 		}
 		rawKB := jsString(record["KB"])
 		kb := make([]string, 0)
-		for _, part := range strings.Split(rawKB, ",") {
+		for part := range strings.SplitSeq(rawKB, ",") {
 			part = strings.TrimSpace(part)
 			if part != "" {
 				kb = append(kb, part)
@@ -227,7 +227,7 @@ func ParseWindowsUpdates(stdout string) []types.UpgradeItem {
 }
 
 func ParseListMarker(stdout string) (int, bool) {
-	for _, rawLine := range strings.Split(stripBOM(stdout), "\n") {
+	for rawLine := range strings.SplitSeq(stripBOM(stdout), "\n") {
 		line := strings.TrimSpace(strings.TrimSuffix(rawLine, "\r"))
 		if !strings.HasPrefix(line, "{") && !strings.HasPrefix(line, "[") {
 			continue

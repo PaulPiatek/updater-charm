@@ -45,7 +45,7 @@ func pressKey(t *testing.T, m *Model, key string) tea.Cmd {
 }
 
 func lineContaining(screen, needle string) string {
-	for _, line := range strings.Split(screen, "\n") {
+	for line := range strings.SplitSeq(screen, "\n") {
 		if strings.Contains(line, needle) {
 			return line
 		}
@@ -235,7 +235,7 @@ func TestCopyAndExitKeysOnSummary(t *testing.T) {
 		t.Fatalf("toast = %q frames=%d", m.toastText, m.toastFrames)
 	}
 
-	for i := 0; i < toastFrameCount; i++ {
+	for range toastFrameCount {
 		m.Update(tickMsg{})
 	}
 	if m.toastText != "" || m.toastFrames != 0 {
@@ -388,7 +388,7 @@ func TestFinishStatesAndAnimationSmoke(t *testing.T) {
 	if anim.progressShown <= 0 || anim.progressShown >= 1 {
 		t.Fatalf("progress should ease, got %v", anim.progressShown)
 	}
-	for i := 0; i < 60; i++ {
+	for range 60 {
 		anim.animate()
 	}
 	if anim.progressShown != 1 {
@@ -547,7 +547,7 @@ func readAppLog(t *testing.T) []map[string]any {
 		t.Fatalf("read log: %v", err)
 	}
 	entries := make([]map[string]any, 0)
-	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(string(raw)), "\n") {
 		if line == "" {
 			continue
 		}

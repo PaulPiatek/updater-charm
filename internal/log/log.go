@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -338,18 +339,14 @@ func Start(extra Fields) string {
 			"rows":    rows,
 		},
 	}
-	for key, value := range extra {
-		fields[key] = value
-	}
+	maps.Copy(fields, extra)
 	writeLocked(current, "session.start", fields, Info)
 	return current.file
 }
 
 func End(exitCode int, extra Fields) {
 	fields := Fields{"exitCode": exitCode, "file": Path()}
-	for key, value := range extra {
-		fields[key] = value
-	}
+	maps.Copy(fields, extra)
 	level := Info
 	if exitCode != 0 {
 		level = Warn
@@ -426,7 +423,7 @@ func sanitize(value any, depth int) any {
 		return rv.Bool()
 	case reflect.String:
 		return Clip(rv.String(), MaxFieldChars)
-	case reflect.Ptr, reflect.Interface:
+	case reflect.Pointer, reflect.Interface:
 		if rv.IsNil() {
 			return nil
 		}
@@ -438,7 +435,7 @@ func sanitize(value any, depth int) any {
 		length := rv.Len()
 		head := min(length, 20)
 		out := make([]any, 0, head+1)
-		for i := 0; i < head; i++ {
+		for i := range head {
 			out = append(out, sanitize(rv.Index(i).Interface(), depth+1))
 		}
 		if length > head {
@@ -513,12 +510,8 @@ func writeLocked(current *logState, event string, data Fields, level Level) {
 		"mode":    string(current.mode),
 	}
 	probe := make(Fields, len(envelope)+len(clean))
-	for key, value := range envelope {
-		probe[key] = value
-	}
-	for key, value := range clean {
-		probe[key] = value
-	}
+	maps.Copy(probe, envelope)
+	maps.Copy(probe, clean)
 	raw, err := json.Marshal(probe)
 	if err != nil {
 		raw = []byte("{}")

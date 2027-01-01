@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -116,12 +117,7 @@ func splitCells(line string) []string {
 
 func containsFold(list []string, value string) bool {
 	lower := strings.ToLower(value)
-	for _, item := range list {
-		if item == lower {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(list, lower)
 }
 
 func ParseStoreUpdates(output string, stats *StoreParseStats) []types.UpgradeItem {
@@ -581,10 +577,7 @@ func (s *Source) applyWithChecks(ctx context.Context, key string) applyOutcome {
 		if deadline.Before(waitUntil) {
 			waitUntil = deadline
 		}
-		wait := time.Until(waitUntil)
-		if wait < 0 {
-			wait = 0
-		}
+		wait := max(time.Until(waitUntil), 0)
 		timer := time.NewTimer(wait)
 		select {
 		case res := <-resultCh:
@@ -617,7 +610,7 @@ func (s *Source) applyWithChecks(ctx context.Context, key string) applyOutcome {
 
 func lastLines(text string, count int) string {
 	lines := make([]string, 0)
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		line = strings.TrimSpace(line)
 		if line != "" {
 			lines = append(lines, line)

@@ -109,8 +109,7 @@ func run(ctx context.Context, command []string, options Options) (Result, error)
 	waitErr := cmd.Wait()
 	code := 0
 	if waitErr != nil {
-		var exitErr *exec.ExitError
-		if errors.As(waitErr, &exitErr) {
+		if exitErr, ok := errors.AsType[*exec.ExitError](waitErr); ok {
 			code = exitErr.ExitCode()
 			if code == 0 {
 				code = -1
@@ -141,13 +140,13 @@ func pump(r io.Reader, which string, emit func(stream, line string), procLog *lo
 			lineBuf.Write(chunk)
 			for {
 				text := lineBuf.String()
-				index := strings.IndexByte(text, '\n')
-				if index == -1 {
+				before, after, ok := strings.Cut(text, "\n")
+				if !ok {
 					break
 				}
-				line := strings.TrimSuffix(text[:index], "\r")
+				line := strings.TrimSuffix(before, "\r")
 				lineBuf.Reset()
-				lineBuf.WriteString(text[index+1:])
+				lineBuf.WriteString(after)
 				emit(which, line)
 			}
 		}

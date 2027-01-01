@@ -42,8 +42,11 @@ diagnostics log are stable public interfaces.
 - `go test ./...` — unit tests for log/config/marker/console/proc/engine/state/
   headless/version and every source, plus `internal/app` layout/overlay tests.
 - `go vet ./...`.
-- `./build.ps1` (repo root) runs `test`, `build`, `vet` or `all` using
-  repo-local caches; it prompts when no target argument is given.
+- `./build.ps1` (repo root) runs `vet`, `fix` (`go fix ./...` + `go fmt ./...`,
+  alias `fmt`), `test`, `build`, `install` or `all` (vet, fix, test, build,
+  install) using repo-local caches; it prompts when no target argument is given.
+  Extra args go to `build`/`install` (`all` forwards them to `install`, e.g.
+  `./build.ps1 all --yes`).
 - `go run ./scripts/build` — builds `dist/updater-charm.exe`; `VERSION` drives
   both `-X updater-charm/internal/version.Version` and the exe `FileVersion`
   via goversioninfo `.syso` (`cmd/updater-charm/resource_windows_amd64.syso`,

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -90,12 +91,7 @@ func (h *harness) count() int {
 }
 
 func hasArg(cmd []string, token string) bool {
-	for _, arg := range cmd {
-		if arg == token {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(cmd, token)
 }
 
 func neverSettles(ctx context.Context, _ []string) (proc.Result, error) {

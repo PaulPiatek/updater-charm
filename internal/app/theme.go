@@ -116,7 +116,7 @@ func (p palette) rule(width int, phase float64) string {
 	}
 	cols := lipgloss.Blend1D(width, p.stops()...)
 	var b strings.Builder
-	for i := 0; i < width; i++ {
+	for i := range width {
 		t := float64(i) / float64(max(1, width-1))
 		wave := 0.5 + 0.5*math.Sin(2*math.Pi*(t*1.6-phase))
 		c := p.lift(cols[i], wave*0.45)

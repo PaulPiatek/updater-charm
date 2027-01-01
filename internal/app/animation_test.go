@@ -14,7 +14,7 @@ func TestHarmonicaProgressSpring(t *testing.T) {
 		t.Fatalf("first spring step = %v, want between 0 and 1", m.progressShown)
 	}
 	first := m.progressShown
-	for i := 0; i < 120; i++ {
+	for range 120 {
 		m.animate()
 	}
 	if m.progressShown < first || m.progressShown != 1 || m.progressVel != 0 {
@@ -37,7 +37,7 @@ func TestHarmonicaCursorGlowDecays(t *testing.T) {
 	if m.cursorGlow <= 0 || m.cursorGlow >= 1 {
 		t.Fatalf("first glow step = %v", m.cursorGlow)
 	}
-	for i := 0; i < 120; i++ {
+	for range 120 {
 		m.animate()
 	}
 	if m.cursorGlow != 0 || m.cursorBackground(p) != rest {

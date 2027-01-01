@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -438,20 +439,14 @@ func (m *Model) runningDims() (listW, listH, outW, outH int, split bool) {
 	innerW := m.innerWidth()
 	contentH := max(1, m.innerHeight()-3)
 	if innerW >= 84 {
-		leftW := innerW * 34 / 100
-		if leftW < 30 {
-			leftW = 30
-		}
+		leftW := max(innerW*34/100, 30)
 		return leftW, contentH, max(1, innerW-leftW-3), contentH, true
 	}
 	topH := max(2, contentH*40/100)
 	if n := len(m.runRows); n > 0 && topH > n {
 		topH = n
 	}
-	outH = contentH - topH - 1
-	if outH < 1 {
-		outH = 1
-	}
+	outH = max(contentH-topH-1, 1)
 	return innerW, topH, innerW, outH, false
 }
 
@@ -674,10 +669,8 @@ func (m *Model) cursorToVisible() {
 		m.flow.ItemCursor = 0
 		return
 	}
-	for _, index := range visible {
-		if index == m.flow.ItemCursor {
-			return
-		}
+	if slices.Contains(visible, m.flow.ItemCursor) {
+		return
 	}
 	m.flow.ItemCursor = visible[0]
 }
@@ -1146,7 +1139,7 @@ func (m *Model) handleResult(result types.UpgradeResult) {
 		m.output = append(m.output, logLine{kind: logCmd, text: "$ " + result.Command})
 	}
 	if result.Output != "" {
-		for _, raw := range strings.Split(result.Output, "\n") {
+		for raw := range strings.SplitSeq(result.Output, "\n") {
 			line := strings.TrimRight(raw, "\r")
 			if strings.TrimSpace(line) == "" {
 				continue

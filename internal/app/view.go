@@ -23,7 +23,7 @@ func single(text string) []seg {
 
 func fitLines(lines []string, width, height int) []string {
 	out := make([]string, 0, height)
-	for i := 0; i < height; i++ {
+	for i := range height {
 		if i < len(lines) {
 			out = append(out, padRight(lines[i], width))
 		} else {
@@ -432,7 +432,7 @@ func (m *Model) packagesView(p palette) []string {
 	if len(entries) == 0 {
 		area := innerH - len(lines)
 		top := max(0, (area-3)/2)
-		for i := 0; i < top; i++ {
+		for range top {
 			lines = append(lines, "")
 		}
 		bigText := "✦  Everything is up to date  ✦"
@@ -460,10 +460,7 @@ func (m *Model) packagesView(p palette) []string {
 	}
 	start := 0
 	if len(entries) > area {
-		start = cursorLine - area/2
-		if start < 0 {
-			start = 0
-		}
+		start = max(cursorLine-area/2, 0)
 		if start+area > len(entries) {
 			start = len(entries) - area
 		}
@@ -585,7 +582,7 @@ func (m *Model) runningView(p palette) []string {
 
 	if split {
 		div := lipgloss.NewStyle().Foreground(p.dim).Render(" │ ")
-		for i := 0; i < listH; i++ {
+		for i := range listH {
 			leftLine := ""
 			if i < len(listLines) {
 				leftLine = listLines[i]
@@ -614,10 +611,7 @@ func pluralSuffix(n int) string {
 func (m *Model) runListLines(p palette, width, height int) []string {
 	start := 0
 	if len(m.runRows) > height && height > 0 {
-		start = m.runIndex - height/2
-		if start < 0 {
-			start = 0
-		}
+		start = max(m.runIndex-height/2, 0)
 		if start+height > len(m.runRows) {
 			start = len(m.runRows) - height
 		}
@@ -958,10 +952,7 @@ func (m *Model) kpiStrip(p palette, s summaryInfo) string {
 func (m *Model) kpiTiles(p palette, s summaryInfo) []string {
 	innerW := m.innerWidth()
 	gap := 2
-	tileW := (innerW - gap*2) / 3
-	if tileW < 10 {
-		tileW = 10
-	}
+	tileW := max((innerW-gap*2)/3, 10)
 	upgradedLabel := "UPGRADED"
 	if m.opts.DryRun {
 		upgradedLabel = "WOULD UPGRADE"
@@ -996,7 +987,7 @@ func (m *Model) kpiTiles(p palette, s summaryInfo) []string {
 			Render(content)
 		rendered = append(rendered, strings.Split(box, "\n"))
 	}
-	for r := 0; r < boxH; r++ {
+	for r := range boxH {
 		parts := make([]string, 0, len(rendered)*2-1)
 		for i, tile := range rendered {
 			if i > 0 {

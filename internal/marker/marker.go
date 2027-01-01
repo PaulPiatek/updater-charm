@@ -2,6 +2,7 @@ package marker
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -149,12 +150,7 @@ func takeToken(runes []rune) string {
 }
 
 func containsSpace(runes []rune) bool {
-	for _, r := range runes {
-		if unicode.IsSpace(r) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(runes, unicode.IsSpace)
 }
 
 func collapseSpaces(text string) string {
