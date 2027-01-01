@@ -78,13 +78,20 @@ type logLine struct {
 	text string
 }
 
+type summaryRow struct {
+	item   types.UpgradeItem
+	status runStatus
+	err    string
+	reboot bool
+}
+
 type summaryInfo struct {
 	upgraded  int
 	failed    int
 	skipped   int
 	reboot    bool
 	cancelled bool
-	failures  []types.UpgradeResult
+	rows      []summaryRow
 }
 
 const (
@@ -146,24 +153,24 @@ type Model struct {
 	scanTick   int
 	scanErrors []string
 
-	runRows        []runRow
-	runIndex       int
-	runStep        int
-	progress       progress.Model
-	progressShown  float64
-	progressTarget float64
-	progressVel    float64
-	cursorGlow     float64
-	cursorVel      float64
+	runRows         []runRow
+	runIndex        int
+	runStep         int
+	progress        progress.Model
+	progressShown   float64
+	progressTarget  float64
+	progressVel     float64
+	cursorGlow      float64
+	cursorVel       float64
 	progressSpring  harmonica.Spring
 	cursorSpring    harmonica.Spring
 	finishPending   bool
 	finishCancelled bool
 	finishHold      int
 	spinner         spinner.Model
-	viewport       viewport.Model
-	output         []logLine
-	doneOutput     bool
+	viewport        viewport.Model
+	output          []logLine
+	doneOutput      bool
 
 	results    []types.UpgradeResult
 	summary    summaryInfo
@@ -997,17 +1004,45 @@ func (m *Model) summaryText() (string, int) {
 
 func (m *Model) buildSummary(cancelled bool) summaryInfo {
 	s := summaryInfo{cancelled: cancelled}
+	rows := make([]summaryRow, len(m.runRows))
+	for i, row := range m.runRows {
+		rows[i] = summaryRow{item: row.item, status: runPending}
+	}
+	filled := make([]bool, len(rows))
 	for _, result := range m.results {
 		if result.OK {
 			s.upgraded++
 		} else {
 			s.failed++
-			s.failures = append(s.failures, result)
 		}
 		if result.RebootRequired {
 			s.reboot = true
 		}
+		rowIndex := -1
+		for i := range rows {
+			if !filled[i] && rows[i].item.ID == result.Item.ID {
+				rowIndex = i
+				break
+			}
+		}
+		if rowIndex < 0 {
+			rows = append(rows, summaryRow{})
+			filled = append(filled, false)
+			rowIndex = len(rows) - 1
+		}
+		filled[rowIndex] = true
+		status := runFailed
+		if result.OK {
+			status = runDone
+		}
+		rows[rowIndex] = summaryRow{
+			item:   result.Item,
+			status: status,
+			err:    result.Error,
+			reboot: result.RebootRequired,
+		}
 	}
+	s.rows = rows
 	for _, group := range m.flow.Groups {
 		for _, item := range group.Items {
 			if state.IsLocked(item) {
@@ -1100,6 +1135,7 @@ func (m *Model) handleResult(result types.UpgradeResult) {
 		}
 	}
 	if rowIndex >= 0 {
+		m.runRows[rowIndex].item = result.Item
 		if result.OK {
 			m.runRows[rowIndex].status = runDone
 		} else {
@@ -1120,6 +1156,9 @@ func (m *Model) handleResult(result types.UpgradeResult) {
 	}
 	if result.OK {
 		text := "✓ " + result.Item.Name
+		if label := state.VersionLabel(result.Item); label != "" {
+			text += "  " + label
+		}
 		if result.RebootRequired {
 			text += " — restart required"
 		}

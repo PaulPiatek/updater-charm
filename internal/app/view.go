@@ -654,7 +654,7 @@ func (m *Model) runListLines(p palette, width, height int) []string {
 			{text: icon, style: plainStyle},
 			{text: row.item.Name, style: nameStyle},
 		}
-		lines = append(lines, renderSplit(left, nil, width, base, 1))
+		lines = append(lines, renderSplit(left, statusVersionSegs(p, row.status, row.item), width, base, 1))
 	}
 	for len(lines) < height {
 		lines = append(lines, lipgloss.NewStyle().Foreground(p.dim).Render(strings.Repeat(" ", width)))
@@ -751,7 +751,51 @@ func (m *Model) doneView(p palette) []string {
 	lines = append(lines, lipgloss.NewStyle().Foreground(p.muted).Render(subtitle))
 	lines = append(lines, "")
 
-	lines = append(lines, m.kpiTiles(p, s)...)
+	// Failures first so they survive clipping on short panes.
+	var failed, succeeded, pending []summaryRow
+	for _, row := range s.rows {
+		switch row.status {
+		case runFailed:
+			failed = append(failed, row)
+		case runDone:
+			succeeded = append(succeeded, row)
+		default:
+			pending = append(pending, row)
+		}
+	}
+	sections := make([]summarySection, 0, 3)
+	if len(failed) > 0 {
+		sections = append(sections, summarySection{title: "NEEDS ATTENTION", col: p.fail, rows: failed})
+	}
+	if len(succeeded) > 0 {
+		label := "UPGRADED"
+		if m.opts.DryRun {
+			label = "WOULD UPGRADE"
+		}
+		sections = append(sections, summarySection{title: label, col: p.ok, rows: succeeded})
+	}
+	if len(pending) > 0 {
+		sections = append(sections, summarySection{title: "NOT RUN", col: p.muted, rows: pending})
+	}
+
+	rebootLines := 0
+	if s.reboot {
+		rebootLines = 2
+	}
+
+	// Keep the KPI tiles only when enough room remains for the results list;
+	// on short panes collapse them to a single strip.
+	kpiLines := 5
+	if len(sections) > 0 {
+		if avail := innerH - len(lines) - rebootLines - kpiLines - 1; avail < 4 {
+			kpiLines = 2
+		}
+	}
+	if kpiLines == 5 {
+		lines = append(lines, m.kpiTiles(p, s)...)
+	} else {
+		lines = append(lines, m.kpiStrip(p, s))
+	}
 	lines = append(lines, "")
 
 	if s.reboot {
@@ -761,20 +805,14 @@ func (m *Model) doneView(p palette) []string {
 		lines = append(lines, "")
 	}
 
-	if len(s.failures) > 0 {
-		lines = append(lines, lipgloss.NewStyle().Foreground(p.fail).Bold(true).Render("NEEDS ATTENTION"))
-		remaining := innerH - len(lines) - 2
-		for i, f := range s.failures {
-			if remaining <= 1 {
-				lines = append(lines, lipgloss.NewStyle().Foreground(p.muted).Render(fmt.Sprintf("  … +%d more", len(s.failures)-i)))
-				break
+	if len(sections) > 0 {
+		// Reserve the last line for the log path.
+		if budget := innerH - len(lines) - 1; budget > 0 {
+			lines = append(lines, m.summarySectionLines(p, sections, budget, innerW)...)
+			if len(lines) < innerH-1 {
+				lines = append(lines, "")
 			}
-			name := lipgloss.NewStyle().Foreground(p.text).Bold(true).Render("  ✖ " + f.Item.Name)
-			msg := lipgloss.NewStyle().Foreground(p.fail).Render("  " + clipWidth(f.Error, max(10, innerW/2)))
-			lines = append(lines, name+"  "+msg)
-			remaining--
 		}
-		lines = append(lines, "")
 	}
 
 	logTarget := log.Path()
@@ -785,6 +823,136 @@ func (m *Model) doneView(p palette) []string {
 		lipgloss.NewStyle().Foreground(p.muted).Render(clipWidth(logTarget, max(10, innerW-5)))
 	lines = append(lines, logLine)
 	return lines
+}
+
+type summarySection struct {
+	title string
+	col   color.Color
+	rows  []summaryRow
+}
+
+func (m *Model) summarySectionLines(p palette, sections []summarySection, budget, innerW int) []string {
+	if budget <= 0 || len(sections) == 0 {
+		return nil
+	}
+	totalRows := 0
+	fixed := 0
+	for i, sec := range sections {
+		totalRows += len(sec.rows)
+		fixed++
+		if i > 0 {
+			fixed++
+		}
+	}
+	rowsBudget := budget - fixed
+	hidden := 0
+	if rowsBudget < totalRows {
+		rowsBudget--
+		if rowsBudget < 0 {
+			rowsBudget = 0
+		}
+	}
+	out := make([]string, 0, budget)
+	usedRows := 0
+	for i, sec := range sections {
+		need := 1
+		if i > 0 {
+			need = 2
+		}
+		if len(out)+need > budget {
+			hidden += len(sec.rows)
+			continue
+		}
+		if i > 0 {
+			out = append(out, "")
+		}
+		out = append(out, lipgloss.NewStyle().Foreground(sec.col).Bold(true).Render(sec.title))
+		for _, row := range sec.rows {
+			if usedRows >= rowsBudget || len(out)+1 > budget {
+				hidden++
+				continue
+			}
+			out = append(out, m.summaryRowLine(p, row, innerW))
+			usedRows++
+		}
+	}
+	if hidden > 0 && len(out) < budget {
+		out = append(out, lipgloss.NewStyle().Foreground(p.muted).Render(fmt.Sprintf("  … +%d more", hidden)))
+	}
+	return out
+}
+
+func (m *Model) summaryRowLine(p palette, row summaryRow, width int) string {
+	var icon string
+	switch row.status {
+	case runDone:
+		icon = lipgloss.NewStyle().Foreground(p.ok).Bold(true).Render("  ✔ ")
+	case runFailed:
+		icon = lipgloss.NewStyle().Foreground(p.fail).Bold(true).Render("  ✖ ")
+	default:
+		icon = lipgloss.NewStyle().Foreground(p.dim).Render("  ○ ")
+	}
+	nameStyle := lipgloss.NewStyle().Foreground(p.text).Bold(true)
+	if row.status == runPending {
+		nameStyle = lipgloss.NewStyle().Foreground(p.muted)
+	}
+	left := []seg{
+		{text: icon, style: plainStyle},
+		{text: row.item.Name, style: nameStyle},
+	}
+	if row.status == runFailed && row.err != "" {
+		left = append(left, seg{text: "  " + strings.Join(strings.Fields(row.err), " "), style: lipgloss.NewStyle().Foreground(p.fail)})
+	}
+	return renderSplit(left, statusVersionSegs(p, row.status, row.item), width, plainStyle, 2)
+}
+
+// statusVersionSegs renders `current → latest` (or the item hint) with colors
+// matching the row outcome: green once upgraded, red when the upgrade failed,
+// muted while still pending.
+func statusVersionSegs(p palette, status runStatus, item types.UpgradeItem) []seg {
+	muted := lipgloss.NewStyle().Foreground(p.muted)
+	if item.Hint != "" {
+		return []seg{{text: item.Hint, style: muted}}
+	}
+	if item.Current == "" && item.Latest == "" {
+		return nil
+	}
+	if item.Current == item.Latest {
+		return []seg{{text: item.Current, style: muted}}
+	}
+	arrow := lipgloss.NewStyle().Foreground(p.accent2)
+	target := lipgloss.NewStyle().Foreground(p.ok).Bold(true)
+	switch status {
+	case runFailed:
+		arrow = lipgloss.NewStyle().Foreground(p.dim)
+		target = lipgloss.NewStyle().Foreground(p.fail)
+	case runPending:
+		arrow = lipgloss.NewStyle().Foreground(p.dim)
+		target = muted
+	}
+	return []seg{
+		{text: item.Current, style: muted},
+		{text: " → ", style: arrow},
+		{text: item.Latest, style: target},
+	}
+}
+
+func (m *Model) kpiStrip(p palette, s summaryInfo) string {
+	action := "upgraded"
+	if m.opts.DryRun {
+		action = "would upgrade"
+	}
+	okStyle := lipgloss.NewStyle().Foreground(p.ok).Bold(true)
+	failStyle := lipgloss.NewStyle().Foreground(p.fail).Bold(true)
+	skipStyle := lipgloss.NewStyle().Foreground(p.muted)
+	if m.innerWidth() < 56 {
+		return "  " + okStyle.Render(fmt.Sprintf("✔ %d", s.upgraded)) + "   " +
+			failStyle.Render(fmt.Sprintf("✖ %d", s.failed)) + "   " +
+			skipStyle.Render(fmt.Sprintf("⊘ %d", s.skipped))
+	}
+	return "  " + okStyle.Render(fmt.Sprintf("✔ %d %s", s.upgraded, action)) + "   " +
+		failStyle.Render(fmt.Sprintf("✖ %d failed", s.failed)) + "   " +
+		skipStyle.Render(fmt.Sprintf("⊘ %d skipped", s.skipped))
 }
 
 func (m *Model) kpiTiles(p palette, s summaryInfo) []string {

@@ -7,17 +7,17 @@
 │  Upgrading 11 packages                                                                                                                        2 / 11 · 18%   │
 │  ████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
 │                                                                                                                                                              │
-│  ✔ opencode-ai                                        │ $ npm install -g opencode-ai@latest                                                                  │
-│  ✔ pnpm                                               │   resolving opencode-ai@latest                                                                       │
-│  ⠋ eslint                                             │   ✓ changed 1 package in 1.8s — 0.4.12 → 0.5.0                                                       │
-│  ○ Git                                                │ $ npm install -g pnpm@latest                                                                         │
-│  ○ PowerShell                                         │   resolving pnpm@latest                                                                              │
-│  ○ 7-Zip                                              │   ✓ changed 1 package in 1.8s — 9.12.0 → 9.15.1                                                      │
-│  ○ Windows Terminal                                   │ $ npm install -g eslint@latest                                                                       │
-│  ○ WhatsApp                                           │                                                                                                      │
-│  ○ KB5041580                                          │                                                                                                      │
-│  ○ KB5041571                                          │                                                                                                      │
-│  ○ msys-update                                        │                                                                                                      │
+│  ✔ opencode-ai                         0.4.12 → 0.5.0 │ $ npm install -g opencode-ai@latest                                                                  │
+│  ✔ pnpm                               9.12.0 → 9.15.1 │   resolving opencode-ai@latest                                                                       │
+│  ⠋ eslint                             9.13.0 → 9.16.0 │   ✓ changed 1 package in 1.8s — 0.4.12 → 0.5.0                                                       │
+│  ○ Git                                2.47.0 → 2.47.1 │ $ npm install -g pnpm@latest                                                                         │
+│  ○ PowerShell                           7.4.5 → 7.4.6 │   resolving pnpm@latest                                                                              │
+│  ○ 7-Zip                                24.08 → 24.09 │   ✓ changed 1 package in 1.8s — 9.12.0 → 9.15.1                                                      │
+│  ○ Windows Terminal              1.21.3231.0 → update │ $ npm install -g eslint@latest                                                                       │
+│  ○ WhatsApp                       2.2440.6.0 → update │                                                                                                      │
+│  ○ KB5041580                        Cumulative update │                                                                                                      │
+│  ○ KB5041571                    .NET Framework update │                                                                                                      │
+│  ○ msys-update                          1.0.0 → 1.1.0 │                                                                                                      │
 │                                                       │                                                                                                      │
 │                                                       │                                                                                                      │
 │                                                       │                                                                                                      │

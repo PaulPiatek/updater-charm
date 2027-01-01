@@ -7,16 +7,16 @@
 │  Finished with issues                               10 upgraded · 1 failed   │
 │  Some packages need a second look.                                           │
 │                                                                              │
-│  ╭─────────────────────╮  ╭─────────────────────╮  ╭─────────────────────╮   │
-│  │ UPGRADED            │  │ FAILED              │  │ SKIPPED             │   │
-│  │ 10                  │  │ 1                   │  │ 2                   │   │
-│  ╰─────────────────────╯  ╰─────────────────────╯  ╰─────────────────────╯   │
+│    ✔ 10 upgraded   ✖ 1 failed   ⊘ 2 skipped                                  │
 │                                                                              │
 │   ⚠ restart required to finish   Some updates only take effect after a reb…  │
 │                                                                              │
 │  NEEDS ATTENTION                                                             │
-│    … +1 more                                                                 │
+│    ✖ 7-Zip  exit code 1: No applicable update found           24.08 → 24.09  │
 │                                                                              │
+│  UPGRADED                                                                    │
+│    ✔ opencode-ai                                             0.4.12 → 0.5.0  │
+│    … +9 more                                                                 │
 │  log  %TEMP%\updater\updater-<timestamp>-<pid>.log                           │
 │                                                                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯

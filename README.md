@@ -66,7 +66,10 @@ a short `✓ copied` badge, and `esc`/`enter`/`q` exits.
 
 The header carries the phase and a 4-step indicator (Sources → Packages →
 Upgrade → Summary). Package rows show `current → latest`, `pinned` and
-`not found` badges; locked rows cannot be selected.
+`not found` badges; locked rows cannot be selected. The running list and the
+summary list show the same `current → latest` transitions (failures first,
+`… +N more` when clipped); on short panes the summary's KPI tiles collapse to
+a one-line strip to make room for the list.
 
 The TUI uses a fixed light/dark hex palette (gradients and accents) chosen from
 the terminal background colour, with dark as the fallback, rather than ANSI

@@ -401,6 +401,82 @@ func TestFinishStatesAndAnimationSmoke(t *testing.T) {
 	}
 }
 
+func TestSummaryShowsVersionTransitions(t *testing.T) {
+	m := summaryModel(110, 34)
+	screen := ansi.Strip(renderContent(m))
+	for _, want := range []string{"UPGRADED", "NEEDS ATTENTION", "0.4.12 → 0.5.0", "24.08 → 24.09", "exit code 1"} {
+		if !strings.Contains(screen, want) {
+			t.Fatalf("summary missing %q:\n%s", want, screen)
+		}
+	}
+
+	// On a short pane the tiles collapse to a strip so versions still fit.
+	narrow := ansi.Strip(renderContent(summaryModel(80, 24)))
+	for _, want := range []string{"✔ 10 upgraded", "0.4.12 → 0.5.0", "NEEDS ATTENTION"} {
+		if !strings.Contains(narrow, want) {
+			t.Fatalf("80x24 summary missing %q:\n%s", want, narrow)
+		}
+	}
+}
+
+func TestRunningListShowsVersions(t *testing.T) {
+	m := runningModel(110, 34)
+	list := ansi.Strip(strings.Join(m.runListLines(newPalette(true), 52, 20), "\n"))
+	for _, want := range []string{"0.4.12 → 0.5.0", "9.12.0 → 9.15.1"} {
+		if !strings.Contains(list, want) {
+			t.Fatalf("running list missing %q:\n%s", want, list)
+		}
+	}
+}
+
+func TestResultOutputLineIncludesVersion(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	item := m.runRows[0].item
+	m.handleEvent(resultMsg{result: types.UpgradeResult{Item: item, OK: true}})
+	want := "✓ " + item.Name + "  0.4.12 → 0.5.0"
+	for _, line := range m.output {
+		if line.kind == logOK && line.text == want {
+			return
+		}
+	}
+	t.Fatalf("output missing %q: %+v", want, m.output)
+}
+
+func TestSummaryUsesRefinedResultVersion(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	refined := m.runRows[0].item
+	refined.Current = "1.24.11321.0"
+	refined.Latest = "1.25.2733.0"
+	refined.Hint = ""
+	m.handleEvent(resultMsg{result: types.UpgradeResult{Item: refined, OK: true}})
+	if m.runRows[0].item.Latest != "1.25.2733.0" {
+		t.Fatalf("run row not refined: %+v", m.runRows[0].item)
+	}
+	for _, row := range m.runRows[1:] {
+		m.handleEvent(resultMsg{result: types.UpgradeResult{Item: row.item, OK: true}})
+	}
+	m.finishRun(false)
+	screen := ansi.Strip(renderContent(m))
+	if !strings.Contains(screen, "1.24.11321.0 → 1.25.2733.0") {
+		t.Fatalf("summary missing refined version:\n%s", screen)
+	}
+}
+
+func TestCancelledSummaryListsNotRun(t *testing.T) {
+	m := packagesModel(110, 34)
+	m.startRun()
+	m.handleEvent(resultMsg{result: types.UpgradeResult{Item: m.runRows[0].item, OK: true}})
+	m.cancelRun()
+	screen := ansi.Strip(renderContent(m))
+	for _, want := range []string{"Run cancelled", "NOT RUN", "9.12.0 → 9.15.1"} {
+		if !strings.Contains(screen, want) {
+			t.Fatalf("cancelled summary missing %q:\n%s", want, screen)
+		}
+	}
+}
+
 func TestFinalResultHoldsRunningViewAtFullProgress(t *testing.T) {
 	m := packagesModel(110, 34)
 	m.startRun()

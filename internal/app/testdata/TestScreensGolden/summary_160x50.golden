@@ -15,21 +15,21 @@
 │   ⚠ restart required to finish   Some updates only take effect after a reboot.                                                                               │
 │                                                                                                                                                              │
 │  NEEDS ATTENTION                                                                                                                                             │
-│    ✖ 7-Zip    exit code 1: No applicable update found                                                                                                        │
+│    ✖ 7-Zip  exit code 1: No applicable update found                                                                                           24.08 → 24.09  │
+│                                                                                                                                                              │
+│  UPGRADED                                                                                                                                                    │
+│    ✔ opencode-ai                                                                                                                             0.4.12 → 0.5.0  │
+│    ✔ pnpm                                                                                                                                   9.12.0 → 9.15.1  │
+│    ✔ eslint                                                                                                                                 9.13.0 → 9.16.0  │
+│    ✔ Git                                                                                                                                    2.47.0 → 2.47.1  │
+│    ✔ PowerShell                                                                                                                               7.4.5 → 7.4.6  │
+│    ✔ Windows Terminal                                                                                                                  1.21.3231.0 → update  │
+│    ✔ WhatsApp                                                                                                                           2.2440.6.0 → update  │
+│    ✔ KB5041580                                                                                                                            Cumulative update  │
+│    ✔ KB5041571                                                                                                                        .NET Framework update  │
+│    ✔ msys-update                                                                                                                              1.0.0 → 1.1.0  │
 │                                                                                                                                                              │
 │  log  %TEMP%\updater\updater-<timestamp>-<pid>.log                                                                                                           │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
-│                                                                                                                                                              │
 │                                                                                                                                                              │
 │                                                                                                                                                              │
 │                                                                                                                                                              │
