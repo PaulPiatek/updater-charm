@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# Runs test / vet / build using repo-local Go caches (nothing written outside the repo).
+# Runs test / vet / build against the user's normal Go environment.
 param(
     [Parameter(Position = 0)][string]$Target,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$RemainingArgs
@@ -8,17 +8,6 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Push-Location $root
 try {
-    $env:GOENV = 'off'
-    $env:GOTOOLCHAIN = 'local'
-    $env:GOCACHE = Join-Path $root '.cache\go-build'
-    $env:GOPATH = Join-Path $root '.gopath'
-    $env:GOMODCACHE = Join-Path $root '.gopath\pkg\mod'
-    $env:TMP = Join-Path $root '.tmp'
-    $env:TEMP = $env:TMP
-    foreach ($dir in @($env:GOCACHE, $env:GOPATH, $env:TMP)) {
-        New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    }
-
     if (-not $Target) {
         if ([Console]::IsInputRedirected) {
             [Console]::Error.WriteLine('No target given. Use: vet | fix | test | build | install | all')

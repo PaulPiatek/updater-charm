@@ -1,6 +1,4 @@
-# Go toolchain caches kept inside the repo (see AGENTS.md)
-.gopath/
-.cache/
+# Scratch files (preview logs, build staging)
 .tmp/
 dist/
 

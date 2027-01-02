@@ -41,14 +41,7 @@ report what happened; do not continue with a partial release.
    ./build.ps1 test
    ```
 
-   If PowerShell is unavailable, use the repo-local Go environment from
-   `AGENTS.md`:
-
-   ```sh
-   GOENV=off GOTOOLCHAIN=local GOCACHE=$PWD/.cache/go-build \
-   GOPATH=$PWD/.gopath GOMODCACHE=$PWD/.gopath/pkg/mod \
-   TMP=$PWD/.tmp TEMP=$PWD/.tmp go test ./...
-   ```
+   If PowerShell is unavailable, run `go test ./...` directly.
 
    Stop if the tests fail.
 
@@ -84,8 +77,7 @@ report what happened; do not continue with a partial release.
    ./build.ps1 build
    ```
 
-   Fallback: run `go run ./scripts/build` with the repo-local Go environment
-   from step 2. This writes `dist/updater-charm.exe` with the new CLI version
+   Fallback: run `go run ./scripts/build` directly. This writes `dist/updater-charm.exe` with the new CLI version
    and Windows file version.
 
 6. **Install.**

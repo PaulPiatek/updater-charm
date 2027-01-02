@@ -13,13 +13,9 @@ diagnostics log are stable public interfaces.
 ## Workspace rules (user request)
 
 - **Never write outside this folder** (except install targets when the user
-  explicitly asks). Go caches/temp live in `.gopath/`, `.cache/`, `.tmp/`
-  inside the repo; run Go with:
-  ```
-  GOENV=off GOTOOLCHAIN=local GOCACHE=$PWD/.cache/go-build \
-  GOPATH=$PWD/.gopath GOMODCACHE=$PWD/.gopath/pkg/mod \
-  TMP=$PWD/.tmp TEMP=$PWD/.tmp go ...
-  ```
+  explicitly asks). Go uses the user's normal environment (`go env` file at
+  `%USERPROFILE%\.config\go\env`, caches/temp under `%LOCALAPPDATA%\Temp\go`);
+  run `go ...` directly, never with repo-local `GOENV=off`/`GOPATH` overrides.
 - **Never use recursive deletes** (`rm -rf`, `Remove-Item -Recurse`). Remove
   explicit files/dirs only. Tests use `t.TempDir()`.
 - **Before each commit**, bump `VERSION` (patch increment, plain `X.Y.Z`
